@@ -1,0 +1,130 @@
+/**
+ * erp.js — agreem360 ERP's home (D156; Phase 1 of docs/SUITE_10_PHASES_PLAN.md; docs/ERP.md): the
+ * whole company's sales today and this month (GST tax invoices less credit notes, and orders
+ * booked), money still to come in by age, stock, the latest invoices (GET /erp/summary), and what
+ * comes next in early access. ERP must be on for the company (Settings → Apps) and the member needs
+ * its module; otherwise the page says so and how to get it.
+ */
+(function erpHome() {
+  const $ = (id) => document.getElementById(id);
+  const rupees = (paise) => `₹${Math.round(Number(paise || 0) / 100).toLocaleString("en-IN")}`;
+  const count = (n) => Number(n || 0).toLocaleString("en-IN");
+  const plural = (n, key) => t(`${key}.${n === 1 ? "one" : "many"}`, { n: count(n) });
+  const day = (iso) => new Date(iso).toLocaleDateString(crmI18n.locale(), { day: "numeric", month: "short" });
+  const kpi = (label, value, sub = "", cls = "") => `<div class="stat-card ${cls}"><div class="label">${escapeHtml(label)}</div><div class="value">${escapeHtml(String(value))}</div><div class="report-note">${escapeHtml(sub)}</div></div>`;
+  // What the next checkpoints of Phase 1 bring (1B–1F), in their order.
+  const NEXT = [
+    ["stock", "fa-warehouse"],
+    ["purchase", "fa-cart-flatbed"],
+    ["sales", "fa-file-invoice"],
+    ["accounts", "fa-book"],
+    ["manufacturing", "fa-industry"],
+  ];
+  const BUCKETS = ["0-30", "31-60", "60+"];
+
+  function kpisHtml({ sales, receivables, stock }) {
+    const today = sales.billed.today;
+    const month = sales.billed.month;
+    return `<div class="stat-grid erp-kpis">
+      ${kpi(t("erp.kpi.salesToday"), rupees(today.netPaise), `${plural(today.invoices, "erp.invoices")} · ${plural(sales.booked.today.count, "erp.ordersBooked")}`)}
+      ${kpi(t("erp.kpi.salesMonth"), rupees(month.netPaise), `${plural(month.invoices, "erp.invoices")} · ${plural(month.creditNotes, "erp.creditNotes")}`, "success")}
+      ${kpi(t("erp.kpi.booked"), rupees(sales.booked.month.totalPaise), plural(sales.booked.month.count, "erp.orders"))}
+      ${kpi(t("erp.kpi.due"), rupees(receivables.duePaise), plural(receivables.count, "erp.orders"), receivables.duePaise ? "warning" : "")}
+      ${kpi(t("erp.kpi.stock"), rupees(stock.valueAtPricePaise), stock.tracked ? t("erp.kpi.stockSub", { n: count(stock.tracked), out: count(stock.out) }) : t("erp.kpi.stockNone"))}
+    </div>
+    <p class="report-note erp-note">${escapeHtml(t("erp.salesNote"))}</p>`;
+  }
+
+  function dueHtml({ receivables }) {
+    const most = Math.max(1, ...BUCKETS.map((b) => receivables.buckets[b].duePaise));
+    const rows = BUCKETS.map((b) => {
+      const bucket = receivables.buckets[b];
+      const width = Math.round((bucket.duePaise / most) * 100);
+      return `<li class="erp-bar${b === "60+" && bucket.count ? " is-old" : ""}">
+        <span class="erp-bar__label">${escapeHtml(t(`erp.due.${b}`))}</span>
+        <span class="erp-bar__track" aria-hidden="true"><span style="width: ${width}%"></span></span>
+        <span class="erp-bar__value">${escapeHtml(rupees(bucket.duePaise))} <small>${escapeHtml(plural(bucket.count, "erp.orders"))}</small></span>
+      </li>`;
+    }).join("");
+    return `<div class="panel">
+      <div class="panel-head"><h3>${escapeHtml(t("erp.due.title"))}</h3><a href="Orders.html?tab=dues">${escapeHtml(t("erp.due.open"))}</a></div>
+      ${receivables.count ? `<ul class="erp-bars">${rows}</ul>` : `<p class="erp-empty">${escapeHtml(t("erp.due.none"))}</p>`}
+    </div>`;
+  }
+
+  function stockHtml({ stock }) {
+    const rows = stock.lowest.map((p) => `<li>
+      <span>${escapeHtml(p.name)}</span>
+      ${p.quantity <= 0 ? `<span class="badge badge-danger">${escapeHtml(t("products.stock.out"))}</span>` : `<span class="erp-qty">${escapeHtml(count(p.quantity))} ${escapeHtml(p.unit)}</span>`}
+    </li>`).join("");
+    return `<div class="panel">
+      <div class="panel-head"><h3>${escapeHtml(t("erp.stock.title"))}</h3><a href="Products.html">${escapeHtml(t("nav.products"))}</a></div>
+      ${stock.lowest.length ? `<ul class="erp-list">${rows}</ul>` : `<p class="erp-empty">${escapeHtml(t("erp.stock.none"))}</p>`}
+    </div>`;
+  }
+
+  function invoicesHtml({ recentInvoices }) {
+    const rows = recentInvoices.map((i) => `<li>
+      <a href="Orders.html?id=${encodeURIComponent(i.orderId)}"><b>${escapeHtml(i.number)}</b> ${i.kind === "credit_note" ? `<span class="badge badge-neutral">${escapeHtml(t("inv.cnShort"))}</span>` : ""}</a>
+      <span class="erp-list__party">${escapeHtml(i.party)}</span>
+      <span class="erp-list__right">${escapeHtml(rupees(i.totalPaise))} <small>${escapeHtml(day(i.date))}</small></span>
+    </li>`).join("");
+    return `<div class="panel">
+      <div class="panel-head"><h3>${escapeHtml(t("erp.inv.title"))}</h3></div>
+      ${recentInvoices.length ? `<ul class="erp-list erp-list--invoices">${rows}</ul>` : `<p class="erp-empty">${escapeHtml(t("erp.inv.none"))}</p>`}
+    </div>`;
+  }
+
+  function nextHtml() {
+    return `<div class="panel erp-next">
+      <div class="panel-head"><h3>${escapeHtml(t("erp.next.title"))}</h3></div>
+      <ul class="erp-next__list">${NEXT.map(([key, icon]) => `<li><i class="fa-solid ${icon}" aria-hidden="true"></i><div><b>${escapeHtml(t(`erp.next.${key}`))}</b><span>${escapeHtml(t(`erp.next.${key}.text`))}</span></div></li>`).join("")}</ul>
+      <p class="report-note">${escapeHtml(t("erp.next.ask"))}</p>
+    </div>`;
+  }
+
+  function render(data, app) {
+    $("erpEarly").hidden = app?.status !== "beta";
+    $("erpUpdated").textContent = [
+      app?.freeDaysLeft != null ? (app.freeDaysLeft > 0 ? plural(app.freeDaysLeft, "apps.freeLeft") : t("apps.freeOver")) : "",
+      t("teamlive.updated", { v: new Date(data.at).toLocaleTimeString(crmI18n.locale(), { hour: "numeric", minute: "2-digit" }) }),
+    ].filter(Boolean).join(" · ");
+    $("erpBody").innerHTML = `
+      ${kpisHtml(data)}
+      <div class="erp-grid">
+        ${dueHtml(data)}
+        ${stockHtml(data)}
+        ${invoicesHtml(data)}
+        ${nextHtml()}
+      </div>`;
+  }
+
+  // ERP off for the company, or not this member's: say so, and how to get it.
+  function blocked(error) {
+    const off = error.code === "APP_OFF";
+    const text = off ? t(isOrgManager() ? "erp.off.manager" : "erp.off.member") : t("access.noPage", { page: "ERP" });
+    $("erpRefresh").hidden = true;
+    $("erpBody").innerHTML = `<div class="panel erp-blocked">
+      <i class="fa-solid ${off ? "fa-toggle-off" : "fa-lock"}" aria-hidden="true"></i>
+      <h3>${escapeHtml(t(off ? "erp.off.title" : "erp.noAccess.title"))}</h3>
+      <p>${escapeHtml(text)}</p>
+      ${off && isOrgManager() ? `<a class="btn btn-primary" href="Settings.html?tab=apps">${escapeHtml(t("erp.off.open"))}</a>` : ""}
+    </div>`;
+  }
+
+  async function load() {
+    $("erpRefresh").disabled = true;
+    try {
+      const [data, apps] = await Promise.all([crmApi("/erp/summary"), crmApi("/suite").catch(() => [])]);
+      render(data, apps.find((a) => a.id === "erp"));
+    } catch (error) {
+      if (error.status === 403) blocked(error);
+      else $("erpBody").innerHTML = `<div class="panel"><p class="erp-empty">${escapeHtml(apiErrorMessage(error, t("erp.loadFailed")))}</p></div>`;
+    } finally {
+      $("erpRefresh").disabled = false;
+    }
+  }
+
+  $("erpRefresh").addEventListener("click", load);
+  load();
+})();

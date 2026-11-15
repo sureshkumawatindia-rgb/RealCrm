@@ -13,6 +13,7 @@ const httpError = require('../utils/httpError');
 const { audit } = require('../utils/audit');
 const { PLANS } = require('../constants/plans');
 const planService = require('./planService');
+const suiteService = require('./suiteService');
 const totpService = require('./totpService');
 const emailService = require('./emailService');
 
@@ -194,6 +195,8 @@ async function rowsFor(organizations, now) {
       currentPeriodEnd: state.currentPeriodEnd,
       cancelAtPeriodEnd: state.cancelAtPeriodEnd,
       deletionScheduledFor: organization.deletion?.scheduledFor || null,
+      early: organization.suite?.early || [], // D156: products in early access given to it
+      apps: suiteService.onIds(organization), // and the apps it has on
       owner: owner ? { name: owner.name || '', email: owner.email || '' } : null,
       users: m.get(id)?.users || 0,
       lastActiveAt: m.get(id)?.lastActiveAt || null,
@@ -212,27 +215,28 @@ async function companies({ q = '', status = '', page = 1, limit = 50 } = {}, now
   if (term) {
     filter.$or = [{ name: new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') }, ...(mongoose.isValidObjectId(term) ? [{ _id: term }] : [])];
   }
-  let organizations = await Organization.find(filter).sort({ createdAt: -1 }).select('name plan subscription deletion createdAt').lean();
+  let organizations = await Organization.find(filter).sort({ createdAt: -1 }).select('name plan subscription deletion createdAt suite').lean();
   if (STATUS_FILTERS[status]) organizations = organizations.filter((o) => STATUS_FILTERS[status](planService.subscriptionOf(o, now)));
   const total = organizations.length;
   const pageItems = organizations.slice((page - 1) * limit, page * limit);
   return { items: await rowsFor(pageItems, now), total, page, limit };
 }
 
-// POST /platform/companies/:id/actions { action: comp | trial | plan, days?, plan? }
-async function act(req, id, { action, days, plan }) {
-  const organization = mongoose.isValidObjectId(id) ? await Organization.findById(id).select('name plan subscription deletion createdAt') : null;
+// POST /platform/companies/:id/actions { action: comp | trial | plan | early, days?, plan?, product?, on? }
+async function act(req, id, { action, days, plan, product, on }) {
+  const organization = mongoose.isValidObjectId(id) ? await Organization.findById(id).select('name plan subscription deletion createdAt suite') : null;
   if (!organization) throw httpError(404, 'NOT_FOUND', 'Company not found');
   const before = { plan: organization.plan, status: planService.subscriptionOf(organization).status };
   if (action === 'comp') await planService.compPlan(organization._id);
   else if (action === 'trial') await planService.startTrial(organization._id, days);
+  else if (action === 'early') await suiteService.setEarlyAccess(organization, product, on);
   else await planService.setPlan(organization._id, plan);
   await audit(req, {
     organizationId: organization._id, action: `platform.${action}`, entityType: 'Organization', entityId: organization._id,
-    changes: { before, ...(action === 'trial' && { days }), ...(action === 'plan' && { plan }), by: req.user.email },
+    changes: { before, ...(action === 'trial' && { days }), ...(action === 'plan' && { plan }), ...(action === 'early' && { product, on }), by: req.user.email },
   });
   logger.info(`Platform admin ${req.user._id}: ${action} for organization ${organization._id}`);
-  const [row] = await rowsFor([await Organization.findById(organization._id).select('name plan subscription deletion createdAt').lean()], new Date());
+  const [row] = await rowsFor([await Organization.findById(organization._id).select('name plan subscription deletion createdAt suite').lean()], new Date());
   return row;
 }
 

@@ -1,5 +1,6 @@
 const Joi = require('joi');
 const { PLAN_KEYS } = require('../constants/plans');
+const { APP_IDS } = require('../constants/suiteProducts');
 const { INCIDENT_SERVICES, INCIDENT_LEVELS } = require('../constants/serviceStatus');
 
 // The platform admin page (D104).
@@ -11,11 +12,14 @@ module.exports = {
     page: Joi.number().integer().min(1).max(1000).default(1),
     limit: Joi.number().integer().min(1).max(100).default(50),
   }),
-  // comp | trial (days from now, 1–365) | plan (another plan by hand)
+  // comp | trial (days from now, 1–365) | plan (another plan by hand) | early (D156: early access
+  // to a product in beta, given or taken)
   action: Joi.object({
-    action: Joi.string().valid('comp', 'trial', 'plan').required(),
+    action: Joi.string().valid('comp', 'trial', 'plan', 'early').required(),
     days: Joi.when('action', { is: 'trial', then: Joi.number().integer().min(1).max(365).required(), otherwise: Joi.forbidden() }),
     plan: Joi.when('action', { is: 'plan', then: Joi.string().valid(...PLAN_KEYS).required(), otherwise: Joi.forbidden() }),
+    product: Joi.when('action', { is: 'early', then: Joi.string().valid(...APP_IDS).required(), otherwise: Joi.forbidden() }),
+    on: Joi.when('action', { is: 'early', then: Joi.boolean().required(), otherwise: Joi.forbidden() }),
   }),
   // D118: the support contact in every company's help; '' clears a field.
   support: Joi.object({

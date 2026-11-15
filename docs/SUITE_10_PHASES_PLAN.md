@@ -109,7 +109,7 @@ export, Projects' production template.
 
 | Checkpoint | What |
 |---|---|
-| 1A | The suite foundation (section 2) and the ERP's own menu and dashboard (today's sales, stock value, low stock, money to get and to pay). |
+| 1A | The suite foundation (section 2) and the ERP's own menu and dashboard (today's sales, stock value, low stock, money to get and to pay). — **built 2026-11-14 (D156, `docs/ERP.md`)**; money to pay comes with purchase (1C). |
 | 1B | **Inventory.** Godowns (warehouses); a stock ledger where every movement is a line (opening, received, sold, moved, adjusted, produced) — the CRM's single `stockQty` becomes the opening stock; units with conversions (box = 12 pieces); batches with expiry (pharma, food) and serial numbers (electronics) where a product needs them; reorder levels with a WhatsApp/bell alert; stock value by weighted average; stock summary, movement, ageing and low-stock reports; barcode labels. |
 | 1C | **Purchase.** Suppliers (a contact can be a customer, a supplier or both); purchase orders sent as a PDF on WhatsApp; goods received into a godown (part deliveries); purchase bills with input GST (CGST/SGST/IGST, ITC); purchase returns (debit notes); payments to suppliers. |
 | 1D | **Sales in the ERP.** The CRM's quotation → order → tax invoice, plus delivery challans, sales returns with stock back, price lists, and a quick counter bill. A dispatched order takes stock through the ledger. |

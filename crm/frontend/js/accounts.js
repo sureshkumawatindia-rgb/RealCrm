@@ -100,6 +100,8 @@ const MODULES = [
   { key: "documents", label: "nav.documents", icon: "fa-file-lines" },
   { key: "products", label: "nav.products", icon: "fa-box" },
   { key: "settings", label: "nav.settings", icon: "fa-gear" },
+  // D156: an app's module, offered only while the company has the app on (Settings → Apps).
+  { key: "erp", label: "apps.erp.module", icon: "fa-boxes-stacked", app: "erp" },
 ];
 const MODULE_LABEL = Object.fromEntries(MODULES.map((m) => [m.key, m.label]));
 // A new agent starts with the everyday sales and service pages.
@@ -121,7 +123,8 @@ let editing = null; // the member or invite being changed, null for a new invite
 // Build the module checkbox grid once
 function buildModuleGrid() {
   const grid = document.getElementById("moduleGrid");
-  grid.innerHTML = MODULES.map(
+  const apps = getCompanyInfo()?.apps || [];
+  grid.innerHTML = MODULES.filter((m) => !m.app || apps.includes(m.app)).map(
     (m) => `
     <label class="module-item">
       <input type="checkbox" class="module-checkbox" value="${m.key}" />

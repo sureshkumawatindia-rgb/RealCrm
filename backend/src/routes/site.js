@@ -4,6 +4,7 @@ const planService = require('../services/planService');
 const helpService = require('../services/helpService');
 const { CRM_TYPE_IDS, DEFAULT_CRM_TYPE, CRM_TYPE_SETUPS } = require('../constants/crmTypes');
 const { KITS } = require('../constants/businessKits');
+const { PRODUCTS } = require('../constants/suiteProducts');
 
 // Public: who runs this CRM, for the legal pages — Privacy Policy and Terms of Service (D60; Meta's
 // App Review needs both), and the Refund, Delivery and Contact pages that Razorpay's website check
@@ -29,6 +30,13 @@ router.get('/', async (req, res) => {
 
 // Public: the plans for the home page (CP4), the same list signed-in owners see, from
 // constants/plans.js only. Nothing about any company; browsers may keep it for 5 minutes.
+// Public (D156): agreem360's products and where each stands (coming, beta = early access, live),
+// for the home page and agreem360's own website. From constants/suiteProducts.js only.
+router.get('/products', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json({ success: true, data: PRODUCTS.map(({ id, short, status }) => ({ id, short, status })) });
+});
+
 router.get('/plans', (req, res) => {
   res.set('Cache-Control', 'public, max-age=300');
   res.json({ success: true, data: planService.plans() });

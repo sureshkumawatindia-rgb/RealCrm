@@ -1,4 +1,5 @@
 // Roles, modules and the permission rules shared by middleware, services and tests.
+const { SUITE_MODULES } = require('./suiteProducts');
 // Module keys match the "Account Champions" access grid (crm/frontend/js/accounts.js MODULES).
 
 const ROLES = Object.freeze(['owner', 'admin', 'agent', 'viewer']);
@@ -8,6 +9,7 @@ const MODULES = Object.freeze([
   'dashboard', 'customers', 'leads', 'accounts', 'deals', 'tasks', 'calendar', 'marketing',
   'automation', 'support', 'reports', 'insights', 'documents', 'products', 'settings', 'inbox',
   'projects', // D92
+  'erp', // D156: agreem360 ERP (constants/suiteProducts.js), with the app on for the company
 ]);
 
 // The page names the Account Champions grid shows (old browser data stored these labels).
@@ -15,7 +17,7 @@ const MODULE_LABELS = Object.freeze({
   dashboard: 'Dashboard', customers: 'Customers', leads: 'Leads', accounts: 'Accounts', deals: 'Deals',
   tasks: 'Tasks', calendar: 'Calendar', marketing: 'Marketing', automation: 'Sales Automation', support: 'Support',
   reports: 'Reports & Analytics', insights: 'AI Insights', documents: 'Documents', products: 'Products', settings: 'Settings',
-  inbox: 'Inbox', projects: 'Projects',
+  inbox: 'Inbox', projects: 'Projects', erp: 'ERP',
 });
 
 const ACTIONS = Object.freeze(['view', 'create', 'edit', 'delete']);
@@ -30,9 +32,10 @@ const DEFAULT_MODULES = Object.freeze({
 });
 
 // The company menu (D76, Settings → Team & Access): pages a company may switch off for everyone.
-// Dashboard, Customers and Settings are always on.
+// Dashboard, Customers and Settings are always on. The suite's own modules (ERP …) come and go with
+// their app (Settings → Apps, D156), not with this list.
 const ALWAYS_ON_MODULES = Object.freeze(['dashboard', 'customers', 'settings']);
-const HIDEABLE_MODULES = Object.freeze(MODULES.filter((module) => !ALWAYS_ON_MODULES.includes(module)));
+const HIDEABLE_MODULES = Object.freeze(MODULES.filter((module) => !ALWAYS_ON_MODULES.includes(module) && !SUITE_MODULES.includes(module)));
 
 function isManager(member) {
   return member?.role === 'owner' || member?.role === 'admin';

@@ -99,6 +99,8 @@ router.use('/conversations', conversationRoutes);
 router.use('/scheduled-messages', scheduledMessageRoutes); // D103
 router.use('/platform', require('./platform')); // D104: the platform admin page
 router.use('/status', require('./status')); // D151: is the CRM working? (public)
+router.use('/suite', require('./suite')); // D156: the agreem360 apps of this company
+router.use('/erp', require('./erp')); // D156: agreem360 ERP (Phase 1 of the suite plan)
 router.use('/delivery-problems', require('./deliveryProblems')); // D151: Settings → Failed sends
 router.use('/help', require('./help')); // D118: help inside the CRM
 router.use('/quick-replies', quickReplyRoutes);

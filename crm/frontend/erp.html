@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Theme and language before the page is drawn (CP5) -->
+    <script src="js/boot.js"></script>
+    <title>ERP | agreem360</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="icon" type="image/png" href="./img/icons/icon-192.png" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/reports.css" />
+    <link rel="stylesheet" href="./css/erp.css" />
+  </head>
+  <body data-app="erp" data-app-name="ERP">
+    <!-- agreem360 ERP (D156; Phase 1 of docs/SUITE_10_PHASES_PLAN.md; docs/ERP.md): its home. Its own
+         menu; the sales documents and products are the CRM's, shared. -->
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="mark"><img src="./img/icons/icon-192.png" alt="logo" /></span><span>agreem360</span>
+        </div>
+        <nav class="nav-group">
+          <a href="erp.html" class="nav-item active"><i class="fa-solid fa-gauge"></i> ERP home</a>
+          <a href="./Products.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Products</a>
+          <a href="Quotations.html" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Quotations</a>
+          <a href="Orders.html" class="nav-item"><i class="fa-solid fa-truck-fast"></i> Orders</a>
+          <a href="./Settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="sidebar-user">
+            <img id="sidebar-user-avatar" src="" alt="" onerror="this.style.display = 'none'" />
+            <div>
+              <div class="sidebar-user-name" id="sidebar-user-name"></div>
+              <div class="sidebar-user-email" id="sidebar-user-email"></div>
+            </div>
+          </div>
+          <a href="#" class="logout-link" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</a>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <button id="menu-toggle" class="icon-btn" style="display: none" type="button" aria-label="Open navigation" data-i18n-aria-label="leads.open-navigation"><i class="fa-solid fa-bars"></i></button>
+            <h2 translate="no">ERP</h2>
+          </div>
+        </header>
+
+        <div class="page">
+          <div class="erp-toolbar">
+            <p class="erp-intro" id="erpIntro" data-i18n="erp.intro">Your business's numbers: sales, money to come in and stock, from what you already do in agreem360.</p>
+            <div class="erp-toolbar__right">
+              <span class="badge badge-info" id="erpEarly" hidden data-i18n="apps.early">Early access</span>
+              <span class="text-muted erp-updated" id="erpUpdated"></span>
+              <button class="btn btn-outline" id="erpRefresh" type="button"><i class="fa-solid fa-arrow-rotate-right"></i> <span data-i18n="app.updated.refresh">Refresh</span></button>
+            </div>
+          </div>
+          <div id="erpBody"><div class="perf-empty"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="bulkbar.loading">Loading…</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/erp.js"></script>
+  </body>
+</html>

@@ -6507,3 +6507,216 @@ a.c360-list-item.c360-record:hover .c360-list-title {
     color: var(--text-muted);
   }
 }
+
+/* ============================================================
+   THE AGREEM360 APPS (D156; app.js crmApps, js/settings-apps.js):
+   the grid before the page's title, and Settings → Apps.
+   ============================================================ */
+.crm-apps {
+  position: relative;
+  flex-shrink: 0;
+}
+.crm-apps__btn {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+.crm-apps__btn[aria-expanded="true"] {
+  background: var(--brand-tonal);
+  color: var(--on-brand-tonal);
+}
+.crm-apps__panel[hidden] {
+  display: none;
+}
+.crm-apps__panel {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  width: min(380px, calc(100vw - 96px));
+  max-height: min(70vh, 560px);
+  max-height: min(70dvh, 560px);
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  box-shadow: var(--pop-6);
+  z-index: 60;
+}
+.crm-apps__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 4px 10px;
+  font-size: 14px;
+}
+.crm-apps__head a {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--brand);
+  text-decoration: none;
+}
+.crm-apps__head a:hover {
+  text-decoration: underline;
+}
+.crm-apps__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.crm-apps__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+}
+a.crm-apps__tile:hover {
+  border-color: var(--brand);
+  background: var(--brand-light);
+}
+.crm-apps__tile.is-here {
+  border-color: var(--brand);
+  background: var(--brand-tonal);
+  color: var(--on-brand-tonal);
+}
+.crm-apps__tile.is-soon {
+  color: var(--text-muted);
+  background: var(--bg);
+}
+.crm-apps__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--brand-light);
+  color: var(--brand);
+  font-size: 15px;
+}
+.crm-apps__tile.is-soon .crm-apps__icon {
+  background: var(--border-soft);
+  color: var(--text-muted);
+}
+.crm-apps__name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.crm-apps__name b {
+  font-size: 13.5px;
+}
+.crm-apps__name small {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.crm-apps__tile.is-here .crm-apps__name small {
+  color: inherit;
+}
+.crm-apps__tag {
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.crm-apps__tile.is-here .crm-apps__tag {
+  color: inherit;
+}
+.crm-apps__on {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 12.5px;
+}
+.crm-apps__note {
+  grid-column: 1 / -1;
+  margin: 8px 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+/* On a phone the grid opens under the top bar, the width of the screen. */
+@media (max-width: 640px) {
+  .crm-apps__panel {
+    position: fixed;
+    top: 64px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
+}
+/* Settings → Apps */
+.apps-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.apps-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.apps-row.is-soon {
+  background: var(--bg);
+}
+.apps-row .crm-apps__icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+.apps-row.is-soon .crm-apps__icon {
+  background: var(--border-soft);
+  color: var(--text-muted);
+}
+.apps-row__body {
+  flex: 1;
+  min-width: 0;
+}
+.apps-row__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 14.5px;
+}
+.apps-row__line {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.apps-row__note {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.apps-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .apps-row {
+    flex-wrap: wrap;
+  }
+  .apps-row__actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

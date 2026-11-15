@@ -103,7 +103,16 @@
     return (await response.json()).data;
   }
   async function loadServer() {
-    const [plans, site] = await Promise.allSettled([getJson("/site/plans"), getJson("/site")]);
+    const [plans, site, products] = await Promise.allSettled([getJson("/site/plans"), getJson("/site"), getJson("/site/products")]);
+    // D156: a product in early access says so instead of "Soon" / "Coming soon".
+    if (products.status === "fulfilled") {
+      products.value.filter((p) => p.status === "beta").forEach((p) => {
+        document.querySelectorAll(`[data-product="${p.id}"] .s-soon, a[href="index.html?product=${p.id}"] .s-soon`).forEach((el) => {
+          el.dataset.i18n = "apps.early";
+          el.textContent = t("apps.early");
+        });
+      });
+    }
     if (plans.status === "fulfilled" && plans.value?.trialDays) trialDays = plans.value.trialDays;
     if (site.status === "fulfilled") support = site.value?.support || null;
     applyServer();

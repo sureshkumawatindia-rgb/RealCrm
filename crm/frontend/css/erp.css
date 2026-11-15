@@ -1,0 +1,198 @@
+/* agreem360 ERP's home (D156; js/erp.js). */
+.erp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+}
+.erp-intro {
+  margin: 0;
+  max-width: 640px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+.erp-toolbar__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.erp-updated {
+  font-size: 12.5px;
+}
+.erp-kpis {
+  margin-bottom: 6px;
+}
+.erp-note {
+  margin: 0 0 16px;
+}
+.erp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.erp-grid .panel {
+  margin: 0;
+  min-width: 0;
+}
+.erp-grid .panel-head a {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand);
+  text-decoration: none;
+}
+.erp-grid .panel-head a:hover {
+  text-decoration: underline;
+}
+.erp-empty {
+  margin: 0;
+  padding: 18px 20px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+.erp-bars,
+.erp-list,
+.erp-next__list {
+  margin: 0;
+  padding: 8px 20px 16px;
+  list-style: none;
+}
+.erp-bar {
+  display: grid;
+  grid-template-columns: minmax(96px, 1fr) minmax(80px, 2fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 13.5px;
+}
+.erp-bar__track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--border-soft);
+  overflow: hidden;
+}
+.erp-bar__track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+}
+.erp-bar.is-old .erp-bar__track span {
+  background: var(--danger, #c5221f);
+}
+.erp-bar__value {
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+.erp-bar__value small,
+.erp-list small {
+  display: block;
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+.erp-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 13.5px;
+}
+.erp-list li:last-child {
+  border-bottom: 0;
+}
+.erp-list li > span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.erp-qty {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.erp-list--invoices a {
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.erp-list--invoices a:hover b {
+  text-decoration: underline;
+}
+.erp-list__party {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.erp-list__right {
+  text-align: right;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.erp-next__list li {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 13.5px;
+}
+.erp-next__list i {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--brand-light);
+  color: var(--brand);
+}
+.erp-next__list div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.erp-next__list span {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+.erp-next .report-note {
+  margin: 0;
+  padding: 0 20px 16px;
+}
+.erp-blocked {
+  max-width: 560px;
+  margin: 24px auto;
+  padding: 28px 24px;
+  text-align: center;
+}
+.erp-blocked i {
+  font-size: 28px;
+  color: var(--text-muted);
+}
+.erp-blocked h3 {
+  margin: 10px 0 6px;
+}
+.erp-blocked p {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+}
+@media (max-width: 900px) {
+  .erp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .erp-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .erp-bar__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

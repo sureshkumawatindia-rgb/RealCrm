@@ -306,7 +306,24 @@
               <option data-i18n="padmin.give-a-trial" value="trial">Give a trial</option>
               <option data-i18n="padmin.change-the-plan" value="plan">Change the plan</option>
               <option data-i18n="padmin.make-it-complimentary-free-no-end" value="comp">Make it complimentary (free, no end)</option>
+              <option data-i18n="padm.act.early" value="early">Early access to a product</option>
             </select>
+          </div>
+          <!-- D156: early access to an agreem360 product in beta (constants/suiteProducts.js) -->
+          <div class="field-row" id="paEarlyField" hidden>
+            <div class="field">
+              <label data-i18n="padm.early.product" for="paEarlyProduct">Product</label>
+              <select id="paEarlyProduct">
+                <option value="erp" translate="no">ERP</option>
+              </select>
+            </div>
+            <div class="field">
+              <label data-i18n="padm.early.what" for="paEarlyOn">Early access</label>
+              <select id="paEarlyOn">
+                <option data-i18n="padm.early.give" value="on">Give it</option>
+                <option data-i18n="padm.early.take" value="off">Take it away</option>
+              </select>
+            </div>
           </div>
           <div class="field" id="paDaysField">
             <label data-i18n="padmin.trial-ends-after-days-from-today" for="paDays">Trial ends after (days from today)</label>

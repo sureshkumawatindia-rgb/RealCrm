@@ -898,6 +898,9 @@
             <button class="settings-tab" data-panel="company">
               <i class="fa-solid fa-building"></i> <span data-i18n="set.tab.company">Company</span>
             </button>
+            <button class="settings-tab" data-panel="apps" id="appsTab" style="display: none">
+              <i class="fa-solid fa-table-cells"></i> <span data-i18n="set.tab.apps">Apps</span>
+            </button>
             <button class="settings-tab" data-panel="team">
               <i class="fa-solid fa-user-group"></i> <span data-i18n="set.tab.team">Team & Access</span>
             </button>
@@ -1326,6 +1329,19 @@
                     </button>
                   </div>
                 </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- D156: the agreem360 apps besides the CRM (js/settings-apps.js; owners and admins) -->
+          <div class="settings-panel" data-settings-panel="apps">
+            <div class="panel">
+              <div class="panel-head">
+                <h3 data-i18n="apps.title">agreem360 apps</h3>
+              </div>
+              <div style="padding: 20px">
+                <p class="settings-hint" data-i18n="apps.intro">agreem360 is more than a CRM. Turn on the apps your business needs: they share your customers, products and team, with one sign-in. A new app is free for its first 3 months.</p>
+                <div id="appsList"><p data-i18n="bulkbar.loading" class="settings-hint">Loading…</p></div>
               </div>
             </div>
           </div>
@@ -2739,5 +2755,6 @@
     <script src="./js/customer-privacy.js"></script>
     <script src="./js/settings-privacy.js"></script>
     <script src="./js/settings-totp.js"></script>
+    <script src="./js/settings-apps.js"></script>
   </body>
 </html>

@@ -1941,6 +1941,123 @@ const crmHelp = (() => {
   return { mount };
 })();
 
+// ---------------------------------------------------------------
+// The agreem360 apps (D156; docs/SUITE_10_PHASES_PLAN.md): the grid before the page's title opens
+// every product — the CRM, the apps the company has on, the ones an owner or admin can turn on
+// now (Settings → Apps lists them too) and the ones coming soon. The list comes from the server
+// the first time it is opened (GET /suite); the app this page belongs to (body data-app) is marked.
+// ---------------------------------------------------------------
+const crmApps = (() => {
+  const byId = (id) => document.getElementById(id);
+  let list = null;
+  let loading = null;
+
+  const pageApp = () => document.body?.dataset.app || "crm";
+  const fullName = (id) => (crmI18n.has(`lp.prod.${id}.full`) ? t(`lp.prod.${id}.full`) : "");
+  const tag = (key) => `<em class="crm-apps__tag">${escapeHtml(t(key))}</em>`;
+
+  function tileHtml(app) {
+    const here = app.id === pageApp();
+    const head = `<span class="crm-apps__icon"><i class="fa-solid ${escapeHtml(app.icon)}" aria-hidden="true"></i></span>
+      <span class="crm-apps__name"><b translate="no">${escapeHtml(app.short)}</b><small>${escapeHtml(fullName(app.id))}</small></span>`;
+    if (app.on) {
+      const note = here ? tag("apps.here") : app.status === "beta" ? tag("apps.early") : "";
+      return `<a class="crm-apps__tile${here ? " is-here" : ""}" href="${escapeHtml(app.home)}"${here ? ' aria-current="page"' : ""}>${head}${note}</a>`;
+    }
+    if (app.available) {
+      const action = isOrgManager()
+        ? `<button type="button" class="btn btn-primary crm-apps__on" data-app-on="${escapeHtml(app.id)}">${escapeHtml(t("apps.turnOn"))}</button>`
+        : tag("apps.askOwner");
+      return `<div class="crm-apps__tile is-available">${head}${action}</div>`;
+    }
+    return `<div class="crm-apps__tile is-soon" aria-disabled="true">${head}${tag(app.status === "beta" ? "apps.early" : "lp.prod.comingSoon")}</div>`;
+  }
+
+  function render() {
+    const body = byId("crmAppsList");
+    if (!body) return;
+    if (!list) {
+      body.innerHTML = `<p class="crm-apps__note">${escapeHtml(t(loading ? "bulkbar.loading" : "apps.loadFailed"))}</p>`;
+      return;
+    }
+    body.innerHTML = list.map(tileHtml).join("");
+  }
+
+  function load() {
+    if (list || loading) return loading;
+    loading = crmApi("/suite")
+      .then((data) => { list = data; })
+      .catch(() => { list = null; })
+      .finally(() => {
+        loading = null;
+        render();
+      });
+    render();
+    return loading;
+  }
+
+  function setOpen(open) {
+    byId("crmAppsPanel").hidden = !open;
+    byId("crmAppsBtn").setAttribute("aria-expanded", String(open));
+    if (open) {
+      if (list) render();
+      else load();
+    }
+  }
+
+  async function turnOn(button) {
+    button.disabled = true;
+    try {
+      const app = await crmApi(`/suite/${encodeURIComponent(button.dataset.appOn)}/on`, { method: "POST" });
+      showToast(t("apps.turnedOn", { name: app.short, days: app.freeDaysLeft ?? 0 }), "success");
+      window.location.href = app.home;
+    } catch (error) {
+      button.disabled = false;
+      showToast(apiErrorMessage(error, t("apps.turnOnFailed")), "error");
+    }
+  }
+
+  function mount() {
+    const title = document.querySelector(".main > .topbar h2");
+    if (!title || !isAuthenticated() || byId("crmApps")) return;
+    const box = document.createElement("div");
+    box.className = "crm-apps";
+    box.id = "crmApps";
+    box.innerHTML = `
+      <button class="icon-btn crm-apps__btn" id="crmAppsBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="crmAppsPanel" aria-label="${escapeHtml(t("apps.title"))}" title="${escapeHtml(t("apps.title"))}">
+        <i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+      </button>
+      <div class="crm-apps__panel" id="crmAppsPanel" role="dialog" aria-label="${escapeHtml(t("apps.title"))}" hidden>
+        <div class="crm-apps__head"><strong>${escapeHtml(t("apps.title"))}</strong>${isOrgManager() ? `<a href="Settings.html?tab=apps">${escapeHtml(t("apps.manage"))}</a>` : ""}</div>
+        <div class="crm-apps__grid" id="crmAppsList"></div>
+      </div>`;
+    title.parentElement.insertBefore(box, title);
+    byId("crmAppsBtn").addEventListener("click", (event) => {
+      event.stopPropagation();
+      setOpen(byId("crmAppsPanel").hidden);
+    });
+    byId("crmAppsPanel").addEventListener("click", (event) => {
+      event.stopPropagation();
+      const button = event.target.closest("[data-app-on]");
+      if (button) turnOn(button);
+    });
+    document.addEventListener("click", () => {
+      if (!byId("crmAppsPanel").hidden) setOpen(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !byId("crmAppsPanel").hidden) {
+        setOpen(false);
+        byId("crmAppsBtn").focus();
+      }
+    });
+  }
+  // The company's apps changed (another page, another person): ask again next time.
+  const forget = () => {
+    list = null;
+  };
+  return { mount, forget };
+})();
+
 const crmPrefsMenu = (() => {
   const byId = (id) => document.getElementById(id);
   const THEME_ICONS = { system: "fa-desktop", light: "fa-sun", dark: "fa-moon" };
@@ -3268,6 +3385,7 @@ const PAGE_MODULES = {
   "Reports & Analytics.html": "reports",
   "Al Insights.html": "insights",
   "Products.html": "products",
+  "erp.html": "erp", // D156: agreem360 ERP (with the app on for the company)
 };
 
 // The unread WhatsApp messages next to "Inbox" in the sidebar.
@@ -3375,7 +3493,8 @@ function renderSidebarBrand(company = getCompanyInfo()) {
   const name = document.createElement("strong");
   name.textContent = company.name;
   const product = document.createElement("small");
-  product.textContent = "agreem360";
+  // D156: on an app's own pages (ERP …) its name follows, e.g. "agreem360 ERP".
+  product.textContent = document.body?.dataset.appName ? `agreem360 ${document.body.dataset.appName}` : "agreem360"; // i18n-ok: product names
   label.className = "sidebar-brand__name";
   label.title = company.name;
   label.replaceChildren(name, product);
@@ -3389,15 +3508,17 @@ async function syncMembership() {
     const me = await crmApi("/auth/me");
     if (!me?.member) return;
     const cached = getCompanyInfo() || {};
-    const { name = "", logoUrl = "", hiddenModules = [], deviceCopies = true, copiesClearedAt = null, crmType = "business" } = me.organization || {};
+    const { name = "", logoUrl = "", hiddenModules = [], deviceCopies = true, copiesClearedAt = null, crmType = "business", apps = [] } = me.organization || {};
     const pagesChanged = (cached.hiddenModules || []).join() !== hiddenModules.join();
     const typeChanged = (cached.crmType || "business") !== crmType;
+    const appsChanged = (cached.apps || []).join() !== apps.join(); // D156: an app turned on or off
     // D120: the company turned copies on phones off, or erased a customer's data — the copies this
     // phone kept go now (the Inbox fills them again from the network).
     const erasedSince = Boolean(copiesClearedAt) && copiesClearedAt !== (cached.copiesClearedAt || null);
     if ((deviceCopies === false && cached.deviceCopies !== false) || erasedSince) crmDevice.forgetCopies();
-    if (cached.name !== name || (cached.logoUrl || "") !== logoUrl || pagesChanged || (cached.deviceCopies !== false) !== deviceCopies || erasedSince || typeChanged) {
-      saveCompanyInfo({ ...cached, name, logoUrl, hiddenModules, deviceCopies, copiesClearedAt, crmType });
+    if (cached.name !== name || (cached.logoUrl || "") !== logoUrl || pagesChanged || (cached.deviceCopies !== false) !== deviceCopies || erasedSince || typeChanged || appsChanged) {
+      saveCompanyInfo({ ...cached, name, logoUrl, hiddenModules, deviceCopies, copiesClearedAt, crmType, apps });
+      if (appsChanged) crmApps.forget();
       renderSidebarBrand();
       if (pagesChanged) hideUnavailableModules(); // an owner switched pages on or off (D76)
     }
@@ -3476,6 +3597,7 @@ const NAV_KEYS = {
   "settings.html": "nav.settings",
   "platform-admin.html": "nav.platformAdmin",
   "help.html": "nav.help",
+  "erp.html": "nav.erpHome", // D156
 };
 function translateSidebar() {
   if (crmI18n.language() === "en" && !crmI18n.usesTypeWords()) return;
@@ -3683,6 +3805,7 @@ document.addEventListener("DOMContentLoaded", () => {
     crmSearch.mount();
     crmPrefsMenu.mount();
     crmHelp.mount();
+    crmApps.mount(); // D156: the agreem360 apps, before the page's title
     crmNetwork.mount(); // Phase 7: "Offline" in the top bar when the network is gone
     translateSidebar();
     document.querySelectorAll("[data-prefs-choices]").forEach(crmWirePreferenceChoices); // Settings → Your Profile

@@ -175,18 +175,40 @@
 
   // A coming product's page (D148): what it is for, what it will do, the kinds of business it is
   // shaped for, and honest screens, pricing and questions until it opens.
+  // D156: the products in early access (GET /site/products) say so instead of "Soon".
+  let earlyIds = new Set();
+  function markEarly() {
+    earlyIds.forEach((id) => {
+      document.querySelectorAll(`[data-product="${id}"] .lp-soon`).forEach((el) => { el.dataset.i18n = "apps.early"; });
+    });
+  }
+  async function loadProducts() {
+    try {
+      earlyIds = new Set((await getJson("/site/products")).filter((p) => p.status === "beta").map((p) => p.id));
+    } catch {
+      return; // the page reads well with "Soon"
+    }
+    if (!earlyIds.size) return;
+    markEarly();
+    applyTexts();
+  }
+
   function drawProduct() {
     const name = productName();
     const key = (part) => `lp.prod.${productId}.${part}`;
+    const early = earlyIds.has(productId);
     const field = fieldId ? t(key(`field.${fieldId}.name`)) : "";
     show(".lp-crm-only", false);
     show(".lp-product-only", true);
     $("subbar").setAttribute("aria-label", t("lp.sub.label", { name }));
     $("typesTitle").textContent = t("lp.sub.fieldsTitle", { name });
-    $("heroEyebrow").textContent = field ? t("lp.prod.fieldEyebrow", { name, field }) : t("lp.prod.eyebrow", { name });
+    $("heroEyebrow").textContent = field ? t(early ? "lp.prod.fieldEyebrowEarly" : "lp.prod.fieldEyebrow", { name, field }) : t(early ? "lp.prod.eyebrowEarly" : "lp.prod.eyebrow", { name });
     $("heroTitle").textContent = t(key(fieldId ? `field.${fieldId}.h1` : "h1"));
     $("heroLead").textContent = t(key(fieldId ? `field.${fieldId}.lead` : "about"));
-    $("productNote").textContent = t("lp.prod.note", { name });
+    $("productNote").textContent = t(early ? "lp.prod.noteEarly" : "lp.prod.note", { name });
+    const cardTag = document.querySelector(".lp-product-card .lp-soon");
+    cardTag.dataset.i18n = early ? "apps.early" : "lp.prod.comingSoon";
+    cardTag.textContent = t(cardTag.dataset.i18n);
     $("productCardTitle").textContent = t("lp.prod.covers", { name });
     $("productPoints").innerHTML = [1, 2, 3, 4].map((n) => `<li>${icon("check")}<span>${escapeText(t(key(`p${n}`)))}</span></li>`).join("");
     // What it will do: six parts, three things in each.
@@ -428,4 +450,5 @@
     loadCrmTypes();
   });
   loadOperator();
+  loadProducts();
 })();

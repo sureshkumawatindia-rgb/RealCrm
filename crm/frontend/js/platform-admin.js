@@ -169,7 +169,7 @@
     const when = c.status === "trialing" && c.trialEndsAt ? t(c.daysLeft === 1 ? "padm.trialEnds.one" : "padm.trialEnds.many", { date: dateText(c.trialEndsAt), n: c.daysLeft })
       : c.currentPeriodEnd && ["active", "past_due", "cancelled"].includes(c.status) ? t(c.cancelAtPeriodEnd || c.status === "cancelled" ? "padm.ends" : "padm.renews", { date: dateText(c.currentPeriodEnd) })
         : "";
-    return `<td class="pa-plan">${escapeHtml(c.planName)} <span class="badge ${cls}">${escapeHtml(t(label))}</span>${c.deletionScheduledFor ? ` <span class="badge badge-danger">${escapeHtml(t("padm.deleting", { date: dateText(c.deletionScheduledFor) }))}</span>` : ""}${when ? `<span class="pa-cell-sub">${escapeHtml(when)}</span>` : ""}</td>`;
+    return `<td class="pa-plan">${escapeHtml(c.planName)} <span class="badge ${cls}">${escapeHtml(t(label))}</span>${c.deletionScheduledFor ? ` <span class="badge badge-danger">${escapeHtml(t("padm.deleting", { date: dateText(c.deletionScheduledFor) }))}</span>` : ""}${(c.early || []).map((id) => ` <span class="badge badge-info">${escapeHtml(t((c.apps || []).includes(id) ? "padm.earlyOn" : "padm.early", { name: id.toUpperCase() }))}</span>`).join("")}${when ? `<span class="pa-cell-sub">${escapeHtml(when)}</span>` : ""}</td>`;
   }
   function whatsappCell(w) {
     if (!w.numbers) return `<td class="pa-wa"><span class="pa-dot none"></span>${escapeHtml(t("padm.waNone"))}</td>`;
@@ -242,11 +242,13 @@
     trial: "padm.hint.trial", // the keys of their texts
     plan: "padm.hint.plan",
     comp: "padm.hint.comp",
+    early: "padm.hint.early", // D156
   };
   function syncActionFields() {
     const action = $("paAction").value;
     $("paDaysField").hidden = action !== "trial";
     $("paPlanField").hidden = action !== "plan";
+    $("paEarlyField").hidden = action !== "early";
     $("paActionHint").textContent = t(HINTS[action]);
   }
   $("paAction").addEventListener("change", syncActionFields);
@@ -264,6 +266,7 @@
     state.acting = company;
     $("paActionCompany").textContent = t("padm.nowPlan", { name: company.name, plan: company.planName, status: statusText(company.status) });
     $("paPlan").value = company.plan;
+    $("paEarlyOn").value = (company.early || []).includes($("paEarlyProduct").value) ? "off" : "on";
     $("paAction").value = "trial";
     syncActionFields();
     $("paActionModal").classList.add("open");
@@ -272,7 +275,7 @@
     const company = state.acting;
     if (!company) return;
     const action = $("paAction").value;
-    const body = { action, ...(action === "trial" && { days: Number($("paDays").value) }), ...(action === "plan" && { plan: $("paPlan").value }) };
+    const body = { action, ...(action === "trial" && { days: Number($("paDays").value) }), ...(action === "plan" && { plan: $("paPlan").value }), ...(action === "early" && { product: $("paEarlyProduct").value, on: $("paEarlyOn").value === "on" }) };
     if (action === "comp" && !window.confirm(t("padm.make-complimentary-free-no-end", { name: company.name }))) return;
     $("paActionSave").disabled = true;
     try {

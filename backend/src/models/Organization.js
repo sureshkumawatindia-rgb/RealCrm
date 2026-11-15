@@ -3,6 +3,7 @@ const { PLAN_KEYS, TRIAL_PLAN, SUBSCRIPTION_STATUSES, BILLING_INTERVALS } = requ
 const { codeFromName, uniqueCode } = require('../utils/workspaceCode');
 const { KIT_IDS } = require('../constants/businessKits');
 const { CRM_TYPE_IDS, DEFAULT_CRM_TYPE } = require('../constants/crmTypes');
+const { APP_IDS } = require('../constants/suiteProducts');
 
 const organizationSchema = new mongoose.Schema(
   {
@@ -13,6 +14,23 @@ const organizationSchema = new mongoose.Schema(
     logoUrl: { type: String, default: '' },
     ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     crmType: { type: String, enum: CRM_TYPE_IDS, default: DEFAULT_CRM_TYPE },
+    // The agreem360 apps besides the CRM (D156, constants/suiteProducts.js, services/suiteService.js):
+    // each one this company turned on (on/off, since when, free until), and the products in early
+    // access the platform admin gave it.
+    suite: {
+      apps: {
+        type: [{
+          _id: false,
+          id: { type: String, enum: APP_IDS, required: true },
+          on: { type: Boolean, default: true },
+          since: { type: Date },
+          freeUntil: { type: Date },
+          by: { type: String, default: '' },
+        }],
+        default: undefined,
+      },
+      early: { type: [{ type: String, enum: APP_IDS }], default: undefined },
+    },
     industry: { type: String, trim: true },
     size: { type: String, trim: true },
     foundedYear: { type: Number },
