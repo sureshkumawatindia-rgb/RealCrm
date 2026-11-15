@@ -91,7 +91,8 @@ const orderSchema = new mongoose.Schema(
     notes: { type: String, default: '' },
     stockReduced: { type: Boolean, default: false },
     // What was taken off each product's stock (never below 0), so it can be put back exactly.
-    stockMoves: { type: [{ _id: false, productId: { type: ObjectId, ref: 'Product' }, quantity: Number }], default: [] },
+    // ledger (D157): taken through ERP's stock ledger (it gives it back the same way).
+    stockMoves: { type: [{ _id: false, productId: { type: ObjectId, ref: 'Product' }, quantity: Number, ledger: Boolean }], default: [] },
     history: { type: [historySchema], default: [] },
     createdById: { type: ObjectId, ref: 'User' },
   },

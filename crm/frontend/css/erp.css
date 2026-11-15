@@ -1,4 +1,8 @@
 /* agreem360 ERP's home (D156; js/erp.js). */
+/* On ERP's pages a hidden element stays hidden, whatever its own display (badges, buttons, rows). */
+body[data-app="erp"] [hidden] {
+  display: none !important;
+}
 .erp-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -194,5 +198,446 @@
   .erp-bar__track {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+}
+
+/* ===== ERP stock (D157; js/erp-entry.js, erp-stock.js, erp-moves.js, erp-godowns.js,
+   erp-reports.js, erp-labels.js) ===== */
+.btn-sm {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 12.5px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.erp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  flex: 1;
+  min-width: 0;
+}
+.erp-filters .search-box {
+  min-width: min(260px, 100%);
+}
+.erp-date input {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.erp-filters .field {
+  margin: 0;
+}
+.erp-date,
+.erp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.erp-count {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+}
+.erp-more {
+  justify-content: center;
+  margin: 12px 0;
+}
+.erp-sub {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+td.is-in,
+.erp-history__qty.is-in {
+  color: var(--success, #137333);
+}
+td.is-out,
+.erp-history__qty.is-out {
+  color: var(--danger, #c5221f);
+}
+tr.is-undone td,
+.erp-history li.is-undone {
+  opacity: 0.6;
+}
+.erp-undone {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.erp-stock-table tbody tr {
+  cursor: pointer;
+}
+.erp-stock-table tbody tr:hover {
+  background: var(--brand-light);
+}
+.erp-stock-table tbody tr:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+.erp-tick {
+  width: 36px;
+}
+/* The entry dialog */
+.ee-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.ee-types button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ee-types button.active {
+  border-color: var(--brand);
+  background: var(--brand-tonal);
+  color: var(--on-brand-tonal);
+  font-weight: 600;
+}
+.ee-product,
+.erp-product-filter {
+  position: relative;
+}
+.ee-suggest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 4px 0 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--pop-6);
+}
+.ee-suggest[hidden] {
+  display: none;
+}
+.ee-suggest button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.ee-suggest button:hover,
+.ee-suggest button:focus-visible {
+  background: var(--brand-light);
+}
+.ee-suggest small {
+  color: var(--text-muted);
+}
+.ee-none {
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.ee-picked {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+/* A product's window */
+.erp-item-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.erp-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+/* In a product's window the small tables fit the window (no sideways scroll). */
+.modal .report-table table {
+  min-width: 0;
+}
+.erp-item-h {
+  margin: 18px 0 8px;
+  font-size: 14px;
+}
+.erp-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.erp-history li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 13.5px;
+}
+.erp-history li > div {
+  flex: 1;
+  min-width: 0;
+}
+.erp-history small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.erp-history__qty {
+  min-width: 64px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+.erp-settings .field-row {
+  gap: 12px;
+}
+.erp-units {
+  margin: 4px 0 12px;
+  padding: 10px 12px 0;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+}
+.erp-units legend {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+/* Godowns */
+.erp-godowns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.erp-godown {
+  padding: 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.erp-godown.is-archived {
+  background: var(--bg);
+  opacity: 0.8;
+}
+.erp-godown__head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.erp-godown__head > i {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--brand-light);
+  color: var(--brand);
+}
+.erp-godown__facts {
+  margin: 10px 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.erp-godown__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* Reports */
+.erp-rep {
+  padding: 16px 20px;
+}
+.erp-rep-title {
+  margin: 18px 0 8px;
+  font-size: 14px;
+}
+.erp-rep-filter {
+  max-width: 220px;
+}
+/* Labels */
+.erp-labels-controls {
+  padding: 16px 20px;
+}
+.erp-missing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.erp-label-list {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.erp-label-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 13.5px;
+}
+.erp-label-copies {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.erp-label-copies input {
+  width: 72px;
+}
+.erp-sheet {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.erp-sheet--a4 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.erp-sheet--roll {
+  grid-template-columns: repeat(auto-fill, 50mm);
+}
+.erp-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px;
+  min-height: 33mm;
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+  background: #fff;
+  color: #000;
+  text-align: center;
+  overflow: hidden;
+  break-inside: avoid;
+}
+.erp-sheet--roll .erp-label {
+  width: 50mm;
+  min-height: 25mm;
+  height: 25mm;
+}
+.erp-label__company {
+  font-size: 8pt;
+  color: #333;
+}
+.erp-label__name {
+  font-size: 9pt;
+  line-height: 1.2;
+  max-height: 2.4em;
+  overflow: hidden;
+}
+.erp-label__price {
+  font-size: 10pt;
+  font-weight: 700;
+}
+.erp-label__price small,
+.erp-label__code {
+  font-size: 7pt;
+  font-weight: 400;
+}
+.erp-label__bars svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 8mm;
+  }
+  body[data-app="erp"] .sidebar,
+  body[data-app="erp"] .topbar,
+  body[data-app="erp"] .erp-labels-controls,
+  body[data-app="erp"] .toast-stack,
+  body[data-app="erp"] .plan-banner,
+  body[data-app="erp"] .status-banner {
+    display: none !important;
+  }
+  body[data-app="erp"] .app-shell,
+  body[data-app="erp"] .main,
+  body[data-app="erp"] .page {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  .erp-sheet {
+    margin: 0;
+    gap: 0;
+  }
+  .erp-sheet--a4 .erp-label {
+    height: 34mm;
+    border: 0;
+    border-radius: 0;
+  }
+  .erp-sheet--roll {
+    display: block;
+  }
+  .erp-sheet--roll .erp-label {
+    border: 0;
+    page-break-after: always;
+  }
+}
+@media (max-width: 640px) {
+  .erp-sheet--a4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .erp-toolbar > .erp-filters {
+    flex: 1 1 100%;
+  }
+  .erp-filters > * {
+    flex: 1 1 100%;
+  }
+  .erp-filters .search-box,
+  .erp-filters select.filter,
+  .erp-product-filter {
+    width: 100%;
+  }
+  .erp-history li {
+    flex-wrap: wrap;
   }
 }

@@ -18,7 +18,8 @@ const FREE_DAYS = 90;
 const PRODUCTS = Object.freeze([
   { id: 'crm', short: 'CRM', icon: 'fa-address-book', status: 'live', home: 'dashboard.html', always: true },
   // Phase 1 (D156 onwards): the modules its pages need; more come with each checkpoint.
-  { id: 'erp', short: 'ERP', icon: 'fa-boxes-stacked', status: 'beta', home: 'erp.html', modules: ['erp'] },
+  // erp: its home's numbers; inventory: stock, godowns and their reports (D157).
+  { id: 'erp', short: 'ERP', icon: 'fa-boxes-stacked', status: 'beta', home: 'erp.html', modules: ['erp', 'inventory'] },
   { id: 'marketing', short: 'Marketing', icon: 'fa-bullhorn', status: 'coming' },
   { id: 'hrm', short: 'HRM', icon: 'fa-id-badge', status: 'coming' },
   { id: 'scm', short: 'SCM', icon: 'fa-truck-ramp-box', status: 'coming' },

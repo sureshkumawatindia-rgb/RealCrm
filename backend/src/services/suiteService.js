@@ -90,6 +90,8 @@ async function turnOn(req, id) {
   }
   await organization.save();
   await audit(req, { action: 'suite.app_on', entityType: 'Organization', entityId: organization._id, changes: { app: id, first: !record } });
+  // D157: every product's quantity goes into ERP's stock ledger (and catches up after a time off).
+  if (id === 'erp') await require('./inventoryService').ensureInventory(organization._id, { force: true }); // eslint-disable-line global-require
   return describe(organization).find((item) => item.id === id);
 }
 

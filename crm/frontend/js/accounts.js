@@ -102,6 +102,7 @@ const MODULES = [
   { key: "settings", label: "nav.settings", icon: "fa-gear" },
   // D156: an app's module, offered only while the company has the app on (Settings → Apps).
   { key: "erp", label: "apps.erp.module", icon: "fa-boxes-stacked", app: "erp" },
+  { key: "inventory", label: "apps.erp.inventory", icon: "fa-warehouse", app: "erp" }, // D157: ERP's stock
 ];
 const MODULE_LABEL = Object.fromEntries(MODULES.map((m) => [m.key, m.label]));
 // A new agent starts with the everyday sales and service pages.

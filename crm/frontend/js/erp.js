@@ -12,9 +12,8 @@
   const plural = (n, key) => t(`${key}.${n === 1 ? "one" : "many"}`, { n: count(n) });
   const day = (iso) => new Date(iso).toLocaleDateString(crmI18n.locale(), { day: "numeric", month: "short" });
   const kpi = (label, value, sub = "", cls = "") => `<div class="stat-card ${cls}"><div class="label">${escapeHtml(label)}</div><div class="value">${escapeHtml(String(value))}</div><div class="report-note">${escapeHtml(sub)}</div></div>`;
-  // What the next checkpoints of Phase 1 bring (1B–1F), in their order.
+  // What the next checkpoints of Phase 1 bring (1C–1F), in their order (stock came in 1B, D157).
   const NEXT = [
-    ["stock", "fa-warehouse"],
     ["purchase", "fa-cart-flatbed"],
     ["sales", "fa-file-invoice"],
     ["accounts", "fa-book"],
@@ -30,9 +29,9 @@
       ${kpi(t("erp.kpi.salesMonth"), rupees(month.netPaise), `${plural(month.invoices, "erp.invoices")} · ${plural(month.creditNotes, "erp.creditNotes")}`, "success")}
       ${kpi(t("erp.kpi.booked"), rupees(sales.booked.month.totalPaise), plural(sales.booked.month.count, "erp.orders"))}
       ${kpi(t("erp.kpi.due"), rupees(receivables.duePaise), plural(receivables.count, "erp.orders"), receivables.duePaise ? "warning" : "")}
-      ${kpi(t("erp.kpi.stock"), rupees(stock.valueAtPricePaise), stock.tracked ? t("erp.kpi.stockSub", { n: count(stock.tracked), out: count(stock.out) }) : t("erp.kpi.stockNone"))}
+      ${kpi(t("erp.kpi.stockCost"), rupees(stock.valuePaise), stock.tracked ? t("erp.kpi.stockSubLow", { n: count(stock.tracked), low: count(stock.low), out: count(stock.out) }) : t("erp.kpi.stockNone"), stock.low || stock.out ? "warning" : "")}
     </div>
-    <p class="report-note erp-note">${escapeHtml(t("erp.salesNote"))}</p>`;
+    <p class="report-note erp-note">${escapeHtml(t("erp.salesNoteStock"))}</p>`;
   }
 
   function dueHtml({ receivables }) {
@@ -54,11 +53,11 @@
 
   function stockHtml({ stock }) {
     const rows = stock.lowest.map((p) => `<li>
-      <span>${escapeHtml(p.name)}</span>
+      <span><a href="erp-stock.html?product=${encodeURIComponent(p.id)}">${escapeHtml(p.name)}</a></span>
       ${p.quantity <= 0 ? `<span class="badge badge-danger">${escapeHtml(t("products.stock.out"))}</span>` : `<span class="erp-qty">${escapeHtml(count(p.quantity))} ${escapeHtml(p.unit)}</span>`}
     </li>`).join("");
     return `<div class="panel">
-      <div class="panel-head"><h3>${escapeHtml(t("erp.stock.title"))}</h3><a href="Products.html">${escapeHtml(t("nav.products"))}</a></div>
+      <div class="panel-head"><h3>${escapeHtml(t("erp.stock.title"))}</h3><a href="erp-stock.html">${escapeHtml(t("nav.erpStock"))}</a></div>
       ${stock.lowest.length ? `<ul class="erp-list">${rows}</ul>` : `<p class="erp-empty">${escapeHtml(t("erp.stock.none"))}</p>`}
     </div>`;
   }

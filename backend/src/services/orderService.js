@@ -21,6 +21,8 @@ const { toPage, paginationMeta } = require('../utils/pagination');
 const { visibilityFilter } = require('./access');
 const { billingOf } = require('./organizationService');
 const leadService = require('./leadService');
+const suiteService = require('./suiteService');
+const inventory = require('./inventoryService');
 const conversationService = require('./conversationService');
 const templateService = require('./templateService');
 const automationEvents = require('./automation/events');
@@ -204,8 +206,14 @@ async function update(req, id, { dispatch, notes }) {
   return serializeOrder(order);
 }
 
-// Stock off when the order ships (never below 0, remembered), back when it is undone.
-async function takeStock(order, session) {
+// Stock off when the order ships (never below 0, remembered), back when it is undone. With ERP on
+// (D157) through its stock ledger, from the default godown.
+async function takeStock(order, session, ledger = false) {
+  if (ledger) {
+    order.stockMoves = await inventory.issueForOrder(order, session);
+    order.stockReduced = true;
+    return;
+  }
   const moves = [];
   for (const item of order.items) {
     if (!item.productId) continue;
@@ -220,6 +228,12 @@ async function takeStock(order, session) {
   order.stockReduced = true;
 }
 async function returnStock(order, session) {
+  if ((order.stockMoves || []).some((move) => move.ledger)) {
+    await inventory.returnForOrder(order, session);
+    order.stockMoves = [];
+    order.stockReduced = false;
+    return;
+  }
   for (const move of order.stockMoves || []) {
     await Product.updateOne({ _id: move.productId, organizationId: order.organizationId, stockQty: { $type: 'number' } }, { $inc: { stockQty: move.quantity } }, { session });
   }
@@ -233,6 +247,7 @@ async function changeStage(req, id, { stage, note = '', cancelReason = '', dispa
   let paid = false;
   let from;
   let invoiceOnDispatch = false;
+  let erpStock = false;
   await mongoose.connection.transaction(async (session) => {
     order = await findVisible(req, id, session);
     from = order.stage;
@@ -256,7 +271,9 @@ async function changeStage(req, id, { stage, note = '', cancelReason = '', dispa
     }
     const organization = await Organization.findById(order.organizationId).session(session);
     invoiceOnDispatch = billingOf(organization).invoiceOnDispatch;
-    if (billingOf(organization).reduceStockOnDispatch && SHIPPED.includes(stage) && !order.stockReduced) await takeStock(order, session);
+    // D157: with ERP on, a dispatched order always takes its stock (ERP's stock must stay true).
+    erpStock = suiteService.isOn(organization, 'erp');
+    if ((erpStock || billingOf(organization).reduceStockOnDispatch) && SHIPPED.includes(stage) && !order.stockReduced) await takeStock(order, session, erpStock);
     if (order.stockReduced && (stage === 'Cancelled' || !SHIPPED.includes(stage))) await returnStock(order, session);
     order.stage = stage;
     order.history.push({ stage, from, at: now, ...by(req), note: String(stage === 'Cancelled' ? cancelReason : note || '').trim() });
@@ -269,6 +286,8 @@ async function changeStage(req, id, { stage, note = '', cancelReason = '', dispa
       await leadService.addActivity(req, lead, 'Order', `Order ${order.number}: ${from} → ${stage}${ship}${stage === 'Cancelled' ? `: ${order.cancelReason}` : ''}`, { session });
     }
   });
+  // D157: a product that reached its reorder level rings the bell.
+  if (erpStock) await inventory.checkLowStock(order.organizationId, (order.items || []).map((item) => item.productId).filter(Boolean));
   // Payment collected: the deal is won (the lead converts, the contact becomes a customer).
   if (paid && order.leadId) {
     try {

@@ -3386,6 +3386,12 @@ const PAGE_MODULES = {
   "Al Insights.html": "insights",
   "Products.html": "products",
   "erp.html": "erp", // D156: agreem360 ERP (with the app on for the company)
+  // D157: ERP's stock, with the Stock module.
+  "erp-stock.html": "inventory",
+  "erp-moves.html": "inventory",
+  "erp-godowns.html": "inventory",
+  "erp-reports.html": "inventory",
+  "erp-labels.html": "inventory",
 };
 
 // The unread WhatsApp messages next to "Inbox" in the sidebar.
@@ -3598,6 +3604,10 @@ const NAV_KEYS = {
   "platform-admin.html": "nav.platformAdmin",
   "help.html": "nav.help",
   "erp.html": "nav.erpHome", // D156
+  "erp-stock.html": "nav.erpStock", // D157
+  "erp-moves.html": "nav.erpMoves",
+  "erp-godowns.html": "nav.erpGodowns",
+  "erp-reports.html": "nav.erpReports",
 };
 function translateSidebar() {
   if (crmI18n.language() === "en" && !crmI18n.usesTypeWords()) return;

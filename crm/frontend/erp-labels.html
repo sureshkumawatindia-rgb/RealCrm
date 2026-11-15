@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Theme and language before the page is drawn (CP5) -->
+    <script src="js/boot.js"></script>
+    <title>Barcode labels | agreem360</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="icon" type="image/png" href="./img/icons/icon-192.png" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/reports.css" />
+
+    <link rel="stylesheet" href="./css/erp.css" />
+  </head>
+  <body data-app="erp" data-app-name="ERP">
+    <!-- agreem360 ERP → Barcode labels (D157; docs/ERP.md, js/erp-labels.js, js/barcode.js): the products ticked on Stock, printed. -->
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="mark"><img src="./img/icons/icon-192.png" alt="logo" /></span><span>agreem360</span>
+        </div>
+        <nav class="nav-group">
+          <a href="erp.html" class="nav-item"><i class="fa-solid fa-gauge"></i> ERP home</a>
+          <a href="erp-stock.html" class="nav-item active"><i class="fa-solid fa-boxes-stacked"></i> Stock</a>
+          <a href="erp-moves.html" class="nav-item"><i class="fa-solid fa-list-ol"></i> Stock ledger</a>
+          <a href="erp-godowns.html" class="nav-item"><i class="fa-solid fa-warehouse"></i> Godowns</a>
+          <a href="erp-reports.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Stock reports</a>
+          <a href="./Products.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Products</a>
+          <a href="Quotations.html" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Quotations</a>
+          <a href="Orders.html" class="nav-item"><i class="fa-solid fa-truck-fast"></i> Orders</a>
+          <a href="./Settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="sidebar-user">
+            <img id="sidebar-user-avatar" src="" alt="" onerror="this.style.display = 'none'" />
+            <div>
+              <div class="sidebar-user-name" id="sidebar-user-name"></div>
+              <div class="sidebar-user-email" id="sidebar-user-email"></div>
+            </div>
+          </div>
+          <a href="#" class="logout-link" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</a>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <button id="menu-toggle" class="icon-btn" style="display: none" type="button" aria-label="Open navigation" data-i18n-aria-label="leads.open-navigation"><i class="fa-solid fa-bars"></i></button>
+            <h2 data-i18n="nav.erpLabels">Barcode labels</h2>
+          </div>
+        </header>
+
+        <div class="page">
+          <div class="panel erp-labels-controls">
+            <div class="erp-toolbar">
+              <div class="erp-filters">
+                <div class="field"><label for="lbLayout" data-i18n="erp.labels.layout">Labels</label>
+                  <select id="lbLayout">
+                    <option value="a4" data-i18n="erp.labels.a4">A4 sheet, 24 labels (3 × 8)</option>
+                    <option value="roll" data-i18n="erp.labels.roll">Label printer, 50 × 25 mm</option>
+                  </select>
+                </div>
+                <label class="erp-check"><input type="checkbox" id="lbPrice" checked /> <span data-i18n="erp.labels.price">Price with GST</span></label>
+                <label class="erp-check"><input type="checkbox" id="lbCompany" checked /> <span data-i18n="erp.labels.company">Company name</span></label>
+              </div>
+              <div class="erp-toolbar__right">
+                <span class="text-muted" id="lbCount"></span>
+                <a class="btn btn-outline" href="erp-stock.html"><i class="fa-solid fa-arrow-left"></i> <span data-i18n="erp.labels.back">Back to Stock</span></a>
+                <button class="btn btn-primary" id="lbPrint" type="button"><i class="fa-solid fa-print"></i> <span data-i18n="erp.labels.print">Print</span></button>
+              </div>
+            </div>
+            <p class="erp-missing" id="lbMissing" hidden><span id="lbMissingText"></span> <button class="btn btn-outline btn-sm" id="lbGive" type="button" data-i18n="erp.labels.give">Give them barcodes</button></p>
+            <div id="lbList"><p class="erp-empty"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="bulkbar.loading">Loading…</span></p></div>
+          </div>
+          <div class="erp-sheet" id="lbSheet"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/erp-entry.js"></script>
+    <script src="js/barcode.js"></script>
+    <script src="js/erp-labels.js"></script>
+  </body>
+</html>

@@ -166,7 +166,7 @@ module.exports = {
     pricePaise: paise,
     gstRatePct: Joi.number().min(0).max(100),
     moq: Joi.number().integer().min(0).allow(null),
-    stockQty: Joi.number().integer().min(0).allow(null),
+    stockQty: Joi.number().min(0).max(1e9).precision(3).allow(null), // D157: kg, litres … to 3 places
     images: Joi.array().items(Joi.string().uri({ scheme: ['http', 'https'] })).max(10),
     active: Joi.boolean(),
     inCatalog: Joi.boolean(), // shown in the WhatsApp catalog (Phase 8C)

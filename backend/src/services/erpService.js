@@ -8,8 +8,8 @@ const { indiaDate } = require('../utils/dates');
 // whole company's numbers, from what the CRM already keeps — sales billed (GST tax invoices less
 // credit notes) and booked (orders), money still to come in, and stock. ERP is a back-office
 // product: whoever has its module sees the company's figures, not only their own orders.
-// Stock is still each product's single quantity (Products), valued at its selling price, until
-// the stock ledger (checkpoint 1B) gives godowns, movements and the weighted average cost.
+// Stock comes from the stock ledger (D157, services/inventoryService.js): its value at the weighted
+// average cost, and also at the selling price; low = at or below the reorder level.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const AGE_BUCKETS = [['0-30', 30], ['31-60', 60], ['60+', Infinity]];
@@ -77,6 +77,8 @@ async function stock(organizationId) {
         out: { $sum: { $cond: [{ $and: [{ $isNumber: '$stockQty' }, { $lte: ['$stockQty', 0] }] }, 1, 0] } },
         units: { $sum: { $cond: [{ $isNumber: '$stockQty' }, '$stockQty', 0] } },
         valuePaise: { $sum: { $cond: [{ $isNumber: '$stockQty' }, { $multiply: ['$stockQty', { $ifNull: ['$pricePaise', 0] }] }, 0] } },
+        costPaise: { $sum: { $ifNull: ['$stockValuePaise', 0] } },
+        low: { $sum: { $cond: [{ $and: [{ $isNumber: '$stockQty' }, { $gt: ['$reorderLevel', 0] }, { $lte: ['$stockQty', '$reorderLevel'] }] }, 1, 0] } },
       } },
     ]),
     Product.find(tracked).sort({ stockQty: 1, name: 1 }).limit(LOW_LIST).select('name unit stockQty').lean(),
@@ -88,6 +90,8 @@ async function stock(organizationId) {
     out: t.out || 0,
     units: t.units || 0,
     valueAtPricePaise: Math.round(t.valuePaise || 0),
+    valuePaise: Math.round(t.costPaise || 0), // at the weighted average cost
+    low: t.low || 0,
     lowest: low.map((p) => ({ id: p._id, name: p.name, unit: p.unit || '', quantity: p.stockQty })),
   };
 }
