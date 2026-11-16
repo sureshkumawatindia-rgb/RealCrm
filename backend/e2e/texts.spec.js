@@ -14,7 +14,7 @@ const PAGES = [
   'invite-team.html', 'company.html', 'dashboard.html', 'Inbox.html', 'customers.html', 'leads.html', 'Deals.html', 'Quotations.html', 'Orders.html',
   'Products.html', 'Tasks.html', 'projects.html', 'Support.html', 'Reports & Analytics.html', 'my-performance.html', 'team-live.html',
   'accounts.html', 'workflow-builder.html', 'Al Insights.html', 'platform-admin.html', 'help.html', 'erp.html', 'erp-stock.html', 'erp-moves.html', 'erp-godowns.html', 'erp-reports.html', 'erp-labels.html',
-  'erp-suppliers.html', 'erp-purchase-orders.html', 'erp-grn.html', 'erp-bills.html',
+  'erp-suppliers.html', 'erp-purchase-orders.html', 'erp-grn.html', 'erp-bills.html', 'erp-counter.html', 'erp-challans.html', 'erp-returns.html', 'erp-price-lists.html',
   ...SETTINGS_TABS.map((tab) => `Settings.html?tab=${tab}`),
 ];
 

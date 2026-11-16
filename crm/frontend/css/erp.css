@@ -939,3 +939,209 @@ small.is-out,
     min-width: 0;
   }
 }
+
+/* ===== ERP sales (D159; js/erp-sell.js, erp-counter.js, erp-challans.js, erp-returns.js,
+   erp-price-lists.js) ===== */
+.sell-counter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+.sell-main,
+.sell-side {
+  margin: 0;
+  padding: 16px;
+  min-width: 0;
+}
+.sell-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+}
+.sell-bar select {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  min-width: 0;
+}
+.sell-pick {
+  margin: 0 0 12px;
+}
+.sell-pick input {
+  padding: 12px 14px;
+  font-size: 15px;
+}
+.sell-track {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+}
+.sell-totals {
+  margin-top: 8px;
+}
+.sell-side .erp-item-h:first-child {
+  margin-top: 0;
+}
+.sell-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 4px 0 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-light);
+}
+.sell-total b {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+}
+.sell-modes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.sell-mode {
+  min-height: 40px;
+  padding: 6px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sell-mode.active {
+  border-color: var(--brand);
+  background: var(--brand-light);
+  color: var(--brand-darker);
+}
+.sell-change {
+  min-height: 1.4em;
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sell-change.is-change {
+  color: var(--success-text, #137333);
+}
+.sell-change.is-short {
+  color: var(--danger-text, #c42b21);
+}
+.sell-actions {
+  display: flex;
+  gap: 8px;
+}
+.sell-actions .btn-primary {
+  flex: 1 1 auto;
+}
+.sell-done {
+  max-width: none;
+  margin: 0 0 8px;
+}
+.sell-give b {
+  color: var(--success-text, #137333);
+  font-size: 18px;
+}
+.sell-done-foot {
+  flex-wrap: wrap;
+}
+.sell-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.sell-receipt {
+  display: none;
+}
+@media print {
+  body.sell-printing .app-shell,
+  body.sell-printing .modal-overlay,
+  body.sell-printing .toast-stack,
+  body.sell-printing .plan-banner,
+  body.sell-printing .status-banner {
+    display: none !important;
+  }
+  body.sell-printing .sell-receipt {
+    display: block;
+    page: receipt;
+    width: 72mm;
+    color: #000;
+    font: 11px/1.4 "Courier New", monospace;
+  }
+}
+@page receipt {
+  size: 80mm auto;
+  margin: 4mm;
+}
+.sell-receipt__head {
+  text-align: center;
+}
+.sell-receipt__head b,
+.sell-receipt__head small {
+  display: block;
+}
+.sell-receipt__meta,
+.sell-receipt__lines,
+.sell-receipt__totals {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed #000;
+}
+.sell-receipt__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 6px;
+}
+.sell-receipt__item span:first-child {
+  grid-column: 1 / -1;
+}
+.sell-receipt__item span:nth-child(3) {
+  text-align: right;
+}
+.sell-receipt__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sell-receipt__row.is-strong {
+  font-weight: 700;
+}
+.sell-receipt__foot {
+  margin-top: 8px;
+  text-align: center;
+}
+@media (max-width: 900px) {
+  .sell-counter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .sell-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sell-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sell-bar > * {
+    flex: 1 1 100%;
+  }
+}

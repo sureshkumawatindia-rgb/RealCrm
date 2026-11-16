@@ -548,5 +548,5 @@ module.exports = {
   forOrder, createForOrder, createForQuotation, creditNote, issueReceipt, cancelReceipt, ensureReceipt,
   pdf: async (req, id) => documentPdf(await findVisible(req, id)),
   receiptPdf: async (req, id) => receiptPdf(await receiptOf(req, id)),
-  sendOptions, send, serializeInvoice, serializeReceipt, remainingOf, creditLine, nextNumber, findVisible,
+  sendOptions, send, serializeInvoice, serializeReceipt, remainingOf, creditLine, nextNumber, findVisible, sellerReady,
 };

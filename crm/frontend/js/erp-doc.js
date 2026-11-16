@@ -29,7 +29,8 @@ const erpBuy = (() => {
   const badge = (kind, status) => `<span class="badge ${STATUS[kind]?.[status] || "badge-neutral"}">${escapeHtml(t(`erp.buy.status.${kind}.${status}`))}</span>`;
   const opt = (value, label, selected = false) => `<option value="${escapeHtml(value)}"${selected ? " selected" : ""}>${escapeHtml(label)}</option>`;
   const member = getCurrentMember() || {};
-  const may = (action) => isOrgManager() || (action === "view" ? true : action === "delete" ? (member.permissions || []).includes("purchase:delete") : member.role !== "viewer");
+  // What this member may do on a page of a module (owners and admins all of it; delete needs its grant).
+  const may = (action, module = "purchase") => isOrgManager() || (action === "view" ? true : action === "delete" ? (member.permissions || []).includes(`${module}:delete`) : member.role !== "viewer");
   const params = new URLSearchParams(window.location.search);
 
   // The godowns, the company's state for GST, and whether totals are rounded to the rupee.

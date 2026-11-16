@@ -13,6 +13,7 @@ const contactSchema = new mongoose.Schema(
     phoneE164: { type: String },
     company: { type: String, trim: true, default: '' },
     gstin: { type: String, trim: true, uppercase: true, default: '' },
+    priceListId: { type: mongoose.Schema.Types.ObjectId, ref: 'PriceList' }, // ERP (D159): their prices
     stateCode: { type: String, trim: true, default: '' },
     state: { type: String, trim: true, default: '' },
     city: { type: String, trim: true, default: '' },

@@ -3397,6 +3397,11 @@ const PAGE_MODULES = {
   "erp-purchase-orders.html": "purchase",
   "erp-grn.html": "purchase",
   "erp-bills.html": "purchase",
+  // D159: ERP's sales, with the Sales module.
+  "erp-counter.html": "sales",
+  "erp-challans.html": "sales",
+  "erp-returns.html": "sales",
+  "erp-price-lists.html": "sales",
 };
 
 // The unread WhatsApp messages next to "Inbox" in the sidebar.
@@ -3617,6 +3622,10 @@ const NAV_KEYS = {
   "erp-purchase-orders.html": "nav.erpPurchaseOrders",
   "erp-grn.html": "nav.erpGrn",
   "erp-bills.html": "nav.erpBills",
+  "erp-counter.html": "nav.erpCounter", // D159
+  "erp-challans.html": "nav.erpChallans",
+  "erp-returns.html": "nav.erpReturns",
+  "erp-price-lists.html": "nav.erpPriceLists",
 };
 function translateSidebar() {
   if (crmI18n.language() === "en" && !crmI18n.usesTypeWords()) return;

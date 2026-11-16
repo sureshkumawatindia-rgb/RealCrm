@@ -44,9 +44,12 @@ const orderSchema = new mongoose.Schema(
     financialYear: { type: String, required: true },
     quotationId: { type: ObjectId, ref: 'Quotation' },
     quotationNumber: { type: String, default: '' },
-    // Where it came from: an accepted quotation, a cart sent from the WhatsApp catalog (8C), or the
-    // answers to a WhatsApp order form (G6, D110: formOrder).
-    source: { type: String, enum: ['quotation', 'catalog', 'form'], default: 'quotation' },
+    // Where it came from: an accepted quotation, a cart sent from the WhatsApp catalog (8C), the
+    // answers to a WhatsApp order form (G6, D110: formOrder), ERP's counter bill or what a customer
+    // kept of a delivery challan (D159: challanId — its goods left on the challan, not with the order).
+    source: { type: String, enum: ['quotation', 'catalog', 'form', 'counter', 'challan'], default: 'quotation' },
+    challanId: { type: ObjectId, ref: 'DeliveryChallan' },
+    challanNumber: { type: String, default: '' },
     formOrder: {
       messageId: { type: ObjectId, ref: 'Message' },
       conversationId: { type: ObjectId, ref: 'Conversation' },

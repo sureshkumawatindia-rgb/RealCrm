@@ -12,6 +12,7 @@ const STOCK_MOVE_KINDS = Object.freeze([
   'transfer_in', 'transfer_out', // from one godown to another (two lines, one group)
   'sale', 'sale_return', // a dispatched order, and stock coming back when it is undone
   'receipt', 'purchase_return', // goods received from a supplier (1C)
+  'challan_out', 'challan_in', // sent on a delivery challan, and back on it (1D)
   'production_in', 'consumption', // made, and raw material used (1F)
   'reconcile', // stock changed while ERP was off, brought into the ledger
   'revalue', // no quantity: stock that had no cost gets one (its buying rate, given for the first time)
@@ -35,7 +36,7 @@ const stockMoveSchema = new mongoose.Schema(
     entered: { quantity: Number, unit: String },
     at: { type: Date, required: true, default: Date.now }, // when it happened
     ref: {
-      kind: { type: String, enum: ['opening', 'adjustment', 'transfer', 'count', 'order', 'reconcile', 'revalue', 'purchase', 'production'] },
+      kind: { type: String, enum: ['opening', 'adjustment', 'transfer', 'count', 'order', 'reconcile', 'revalue', 'purchase', 'production', 'challan', 'return'] },
       id: { type: ObjectId },
       number: { type: String, default: '' },
     },
@@ -43,6 +44,10 @@ const stockMoveSchema = new mongoose.Schema(
     reason: { type: String, enum: ADJUST_REASONS },
     note: { type: String, trim: true, maxlength: 300, default: '' },
     reverses: { type: ObjectId, ref: 'StockMove' },
+    // An out line: how much of it came back since (a challan's goods, a customer's return, D159);
+    // an in line that brings part of an out line back: which one (returnOf).
+    returnedQty: { type: Number, default: 0 },
+    returnOf: { type: ObjectId, ref: 'StockMove' },
     reversedBy: { type: ObjectId, ref: 'StockMove' },
     byMemberId: { type: ObjectId, ref: 'OrganizationMember' },
     byName: { type: String, default: '' },

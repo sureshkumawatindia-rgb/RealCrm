@@ -71,7 +71,7 @@ function rangeOf(field, from, to) {
 // --- numbers ---------------------------------------------------------------------------------------
 
 // PO/26-27/0001: a series per kind and financial year (April–March), in the caller's transaction.
-const PREFIX = Object.freeze({ po: 'PO', grn: 'GRN', bill: 'PB', debit_note: 'DN', payment: 'PAY' });
+const PREFIX = Object.freeze({ po: 'PO', grn: 'GRN', bill: 'PB', debit_note: 'DN', payment: 'PAY', challan: 'DC', sales_return: 'SR' }); // DC, SR: 1D (D159)
 async function numberFor(organizationId, kind, date, session) {
   const year = financialYear(date);
   const seq = await nextSequence(organizationId, `erp.${kind}.${year}`, { session });

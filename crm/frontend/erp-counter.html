@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Theme and language before the page is drawn (CP5) -->
+    <script src="js/boot.js"></script>
+    <title>Counter bill | agreem360</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="icon" type="image/png" href="./img/icons/icon-192.png" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/reports.css" />
+    <link rel="stylesheet" href="./css/erp.css" />
+  </head>
+  <body data-app="erp" data-app-name="ERP">
+    <!-- agreem360 ERP → Counter bill (D159; docs/ERP.md section 6, js/erp-counter.js, js/erp-sell.js): a sale over the counter in one go — the tax invoice, the stock and the payment. -->
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="mark"><img src="./img/icons/icon-192.png" alt="logo" /></span><span>agreem360</span>
+        </div>
+        <nav class="nav-group">
+          <a href="erp.html" class="nav-item"><i class="fa-solid fa-gauge"></i> ERP home</a>
+          <div class="nav-parent" data-group="erpSell">
+            <i class="fa-solid fa-cash-register"></i>
+            <span>Sales</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpSell">
+            <a href="erp-counter.html" class="nav-item active"><i class="fa-solid fa-cash-register"></i> Counter bill</a>
+            <a href="erp-challans.html" class="nav-item"><i class="fa-solid fa-truck-ramp-box"></i> Delivery challans</a>
+            <a href="erp-returns.html" class="nav-item"><i class="fa-solid fa-rotate-left"></i> Sales returns</a>
+            <a href="erp-price-lists.html" class="nav-item"><i class="fa-solid fa-tags"></i> Price lists</a>
+            <a href="Quotations.html" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Quotations</a>
+            <a href="Orders.html" class="nav-item"><i class="fa-solid fa-truck-fast"></i> Orders</a>
+          </div>
+          <div class="nav-parent" data-group="erpBuy">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Purchase</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpBuy">
+            <a href="erp-suppliers.html" class="nav-item"><i class="fa-solid fa-truck-field"></i> Suppliers</a>
+            <a href="erp-purchase-orders.html" class="nav-item"><i class="fa-solid fa-file-signature"></i> Purchase orders</a>
+            <a href="erp-grn.html" class="nav-item"><i class="fa-solid fa-dolly"></i> Goods received</a>
+            <a href="erp-bills.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Purchase bills</a>
+          </div>
+          <div class="nav-parent" data-group="erpStock">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>Stock</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpStock">
+            <a href="erp-stock.html" class="nav-item"><i class="fa-solid fa-boxes-stacked"></i> Stock</a>
+            <a href="erp-moves.html" class="nav-item"><i class="fa-solid fa-list-ol"></i> Stock ledger</a>
+            <a href="erp-godowns.html" class="nav-item"><i class="fa-solid fa-warehouse"></i> Godowns</a>
+            <a href="erp-reports.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Stock reports</a>
+          </div>
+          <a href="./Products.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Products</a>
+          <a href="./Settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="sidebar-user">
+            <img id="sidebar-user-avatar" src="" alt="" onerror="this.style.display = 'none'" />
+            <div>
+              <div class="sidebar-user-name" id="sidebar-user-name"></div>
+              <div class="sidebar-user-email" id="sidebar-user-email"></div>
+            </div>
+          </div>
+          <a href="#" class="logout-link" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</a>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <button id="menu-toggle" class="icon-btn" style="display: none" type="button" aria-label="Open navigation" data-i18n-aria-label="leads.open-navigation"><i class="fa-solid fa-bars"></i></button>
+            <h2 data-i18n="nav.erpCounter">Counter bill</h2>
+          </div>
+        </header>
+
+        <div class="page">
+          <p class="erp-missing" id="ctNoGst" hidden><span data-i18n="erp.sell.noGst">Add your GSTIN and address in Settings → Company to make bills.</span> <a class="btn btn-outline btn-sm" href="Settings.html?tab=company" data-i18n="erp.sell.openCompany">Open Company</a></p>
+          <div class="sell-counter">
+            <section class="panel sell-main" aria-label="Items" data-i18n-aria-label="erp.sell.items">
+              <div class="sell-bar">
+                <label class="erp-date"><span data-i18n="erp.sell.list">Price list</span> <select id="ctList"></select></label>
+                <label class="erp-date"><span data-i18n="erp.sell.godown">From godown</span> <select id="ctGodown"></select></label>
+                <label class="erp-check"><input type="checkbox" id="ctInclusive" checked /> <span data-i18n="erp.sell.inclusive">Rates include GST</span></label>
+              </div>
+              <div id="ctLines"></div>
+            </section>
+            <aside class="panel sell-side">
+              <h3 class="erp-item-h" data-i18n="erp.sell.customer">Customer</h3>
+              <div class="field ee-product"><label for="ctCustomer" data-i18n="erp.sell.customerFind">Find a customer</label><input id="ctCustomer" type="search" autocomplete="off" placeholder="Name, phone or GSTIN" data-i18n-placeholder="erp.sell.customerPh" /><ul class="ee-suggest" id="ctCustomerList" role="listbox" hidden></ul><small class="settings-hint" id="ctCustomerHint"></small></div>
+              <div class="field-row">
+                <div class="field"><label for="ctName" data-i18n="erp.sell.name">Name</label><input id="ctName" type="text" maxlength="120" /></div>
+                <div class="field"><label for="ctPhone" data-i18n="erp.sup.phone">Mobile (WhatsApp)</label><input id="ctPhone" type="tel" maxlength="20" inputmode="tel" /></div>
+              </div>
+              <div class="field"><label for="ctGstin" data-i18n="erp.sell.gstin">GSTIN (a business buying)</label><input id="ctGstin" type="text" maxlength="15" autocomplete="off" spellcheck="false" /></div>
+              <h3 class="erp-item-h" data-i18n="erp.sell.payment">Payment</h3>
+              <div class="sell-total"><span data-i18n="erp.sell.toPay">To pay</span> <b id="ctTotal">₹0.00</b></div>
+              <div class="sell-modes" role="radiogroup" aria-label="Payment" data-i18n-aria-label="erp.sell.payment">
+                <button type="button" role="radio" class="sell-mode" data-mode="cash" data-i18n="erp.pay.mode.cash">Cash</button>
+                <button type="button" role="radio" class="sell-mode" data-mode="upi" data-i18n="erp.pay.mode.upi">UPI</button>
+                <button type="button" role="radio" class="sell-mode" data-mode="card" data-i18n="erp.sell.card">Card</button>
+                <button type="button" role="radio" class="sell-mode" data-mode="credit" data-i18n="erp.sell.credit">On credit</button>
+              </div>
+              <div class="field" id="ctReceivedField"><label for="ctReceived" data-i18n="erp.sell.received">Received (₹)</label><input id="ctReceived" type="number" min="0" step="0.01" inputmode="decimal" /></div>
+              <div class="field" id="ctRefField" hidden><label for="ctRef" data-i18n="erp.sell.ref">UPI or card reference</label><input id="ctRef" type="text" maxlength="80" autocomplete="off" /></div>
+              <p class="sell-change" id="ctChange" aria-live="polite"></p>
+              <p class="form-error" id="ctError" role="alert" hidden></p>
+              <div class="sell-actions">
+                <button class="btn btn-outline" id="ctClear" type="button" data-i18n="erp.sell.new">New bill</button>
+                <button class="btn btn-primary" id="ctSave" type="button"><i class="fa-solid fa-check"></i> <span data-i18n="erp.sell.save">Save bill</span></button>
+              </div>
+            </aside>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3 data-i18n="erp.sell.recent">Latest bills</h3></div>
+            <div class="report-table" id="ctRecent"><p class="erp-empty"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="bulkbar.loading">Loading…</span></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="ctDone">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ctDoneTitle">
+        <div class="modal-head"><h3 id="ctDoneTitle"></h3><button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal-body" id="ctDoneBody"></div>
+        <div class="modal-foot sell-done-foot">
+          <button class="btn btn-outline" type="button" id="ctPrint"><i class="fa-solid fa-print"></i> <span data-i18n="erp.sell.print">Print receipt</span></button>
+          <button class="btn btn-outline" type="button" id="ctPdf"><i class="fa-solid fa-file-pdf"></i> <span data-i18n="erp.sell.invoicePdf">Tax invoice PDF</span></button>
+          <button class="btn btn-outline" type="button" id="ctWhatsapp"><i class="fa-brands fa-whatsapp"></i> <span data-i18n="erp.sup.whatsapp">WhatsApp</span></button>
+          <button class="btn btn-primary" type="button" id="ctNext" data-i18n="erp.sell.next">Next bill</button>
+        </div>
+      </div>
+    </div>
+    <div class="sell-receipt" id="ctReceipt" aria-hidden="true"></div>
+
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/erp-entry.js"></script>
+    <script src="js/erp-doc.js"></script>
+    <script src="js/erp-sell.js"></script>
+    <script src="js/erp-counter.js"></script>
+  </body>
+</html>

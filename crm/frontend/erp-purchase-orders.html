@@ -23,17 +23,42 @@
         </div>
         <nav class="nav-group">
           <a href="erp.html" class="nav-item"><i class="fa-solid fa-gauge"></i> ERP home</a>
-          <a href="erp-stock.html" class="nav-item"><i class="fa-solid fa-boxes-stacked"></i> Stock</a>
-          <a href="erp-moves.html" class="nav-item"><i class="fa-solid fa-list-ol"></i> Stock ledger</a>
-          <a href="erp-godowns.html" class="nav-item"><i class="fa-solid fa-warehouse"></i> Godowns</a>
-          <a href="erp-reports.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Stock reports</a>
-          <a href="erp-suppliers.html" class="nav-item"><i class="fa-solid fa-truck-field"></i> Suppliers</a>
-          <a href="erp-purchase-orders.html" class="nav-item active"><i class="fa-solid fa-file-signature"></i> Purchase orders</a>
-          <a href="erp-grn.html" class="nav-item"><i class="fa-solid fa-dolly"></i> Goods received</a>
-          <a href="erp-bills.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Purchase bills</a>
+          <div class="nav-parent" data-group="erpSell">
+            <i class="fa-solid fa-cash-register"></i>
+            <span>Sales</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpSell">
+            <a href="erp-counter.html" class="nav-item"><i class="fa-solid fa-cash-register"></i> Counter bill</a>
+            <a href="erp-challans.html" class="nav-item"><i class="fa-solid fa-truck-ramp-box"></i> Delivery challans</a>
+            <a href="erp-returns.html" class="nav-item"><i class="fa-solid fa-rotate-left"></i> Sales returns</a>
+            <a href="erp-price-lists.html" class="nav-item"><i class="fa-solid fa-tags"></i> Price lists</a>
+            <a href="Quotations.html" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Quotations</a>
+            <a href="Orders.html" class="nav-item"><i class="fa-solid fa-truck-fast"></i> Orders</a>
+          </div>
+          <div class="nav-parent" data-group="erpBuy">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Purchase</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpBuy">
+            <a href="erp-suppliers.html" class="nav-item"><i class="fa-solid fa-truck-field"></i> Suppliers</a>
+            <a href="erp-purchase-orders.html" class="nav-item active"><i class="fa-solid fa-file-signature"></i> Purchase orders</a>
+            <a href="erp-grn.html" class="nav-item"><i class="fa-solid fa-dolly"></i> Goods received</a>
+            <a href="erp-bills.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Purchase bills</a>
+          </div>
+          <div class="nav-parent" data-group="erpStock">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>Stock</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpStock">
+            <a href="erp-stock.html" class="nav-item"><i class="fa-solid fa-boxes-stacked"></i> Stock</a>
+            <a href="erp-moves.html" class="nav-item"><i class="fa-solid fa-list-ol"></i> Stock ledger</a>
+            <a href="erp-godowns.html" class="nav-item"><i class="fa-solid fa-warehouse"></i> Godowns</a>
+            <a href="erp-reports.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Stock reports</a>
+          </div>
           <a href="./Products.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Products</a>
-          <a href="Quotations.html" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Quotations</a>
-          <a href="Orders.html" class="nav-item"><i class="fa-solid fa-truck-fast"></i> Orders</a>
           <a href="./Settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
         </nav>
         <div class="sidebar-foot">

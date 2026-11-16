@@ -97,6 +97,7 @@ function moveDoc(organizationId, product, godownId, line, ctx, quantity, unitCos
     byMemberId: ctx.by?.memberId,
     byName: ctx.by?.name || '',
     ...(line.entered && { entered: line.entered }),
+    ...(line.returnOf && { returnOf: line.returnOf }),
     ...extra,
   };
 }
@@ -305,8 +306,11 @@ async function issueForOrder(order, session) {
   const lines = [];
   for (const item of order.items || []) {
     if (!item.productId || !(Number(item.quantity) > 0)) continue;
-    const kept = await Product.exists({ _id: item.productId, organizationId: order.organizationId, deletedAt: null, stockQty: { $type: 'number' } }).session(session);
-    if (kept) lines.push({ productId: item.productId, godownId: godown._id, quantity: -q3(item.quantity), kind: 'sale' });
+    const kept = await Product.findOne({ _id: item.productId, organizationId: order.organizationId, deletedAt: null, stockQty: { $type: 'number' } }).select('unit units').session(session).lean();
+    if (!kept) continue;
+    // A line in another of the product's units (2 box, D159) is taken in its own unit; a unit it does not know counts as its own.
+    const factor = item.unit && item.unit !== kept.unit ? (kept.units || []).find((u) => u.name === item.unit)?.factor || 1 : 1;
+    lines.push({ productId: item.productId, godownId: godown._id, quantity: -q3(item.quantity * factor), kind: 'sale' });
   }
   const moves = await post(order.organizationId, lines, { session, allowShort: true, ref: { kind: 'order', id: order._id, number: order.number || '' }, by: { name: 'agreem360' } });
   const byProduct = new Map();
@@ -317,15 +321,27 @@ async function issueForOrder(order, session) {
 const OPPOSITE = {
   opening: 'adjust_out', adjust_in: 'adjust_out', adjust_out: 'adjust_in', transfer_in: 'transfer_out', transfer_out: 'transfer_in',
   sale: 'sale_return', sale_return: 'sale', receipt: 'purchase_return', purchase_return: 'receipt', production_in: 'consumption', consumption: 'production_in',
+  challan_out: 'challan_in', challan_in: 'challan_out',
   reconcile: 'reconcile',
 };
 
-// The reversing lines of some lines (exact undo: same godown, batch, pieces and cost).
+// The reversing lines of some lines (exact undo: same godown, batch, pieces and cost). Of an out
+// line that partly came back already (returnedQty, D159), only the rest — and only its pieces still out.
 async function reverse(organizationId, moves, ctx, session) {
-  const lines = moves.filter((m) => !m.reversedBy && !m.reverses).map((m) => ({
-    productId: m.productId, godownId: m.godownId, quantity: -m.quantity, kind: OPPOSITE[m.kind], unitCostPaise: m.unitCostPaise,
-    batchNo: m.batchNo, expiry: m.expiry, serials: m.serials, reverses: m._id, reason: m.quantity > 0 ? 'other' : undefined, note: ctx.note || '',
-  }));
+  const lines = [];
+  for (const m of moves.filter((x) => !x.reversedBy && !x.reverses)) {
+    let quantity = -m.quantity;
+    let { serials } = m;
+    if (m.quantity < 0 && m.returnedQty > EPSILON) {
+      quantity = q3(-m.quantity - m.returnedQty);
+      if (quantity <= EPSILON) continue;
+      if (serials?.length) serials = (await StockSerial.find({ organizationId, productId: m.productId, outMoveId: m._id, status: 'out' }).select('serial').session(session).lean()).map((s) => s.serial);
+    }
+    lines.push({
+      productId: m.productId, godownId: m.godownId, quantity, kind: OPPOSITE[m.kind], unitCostPaise: m.unitCostPaise,
+      batchNo: m.batchNo, expiry: m.expiry, serials, reverses: m._id, reason: m.quantity > 0 ? 'other' : undefined, note: ctx.note || '',
+    });
+  }
   // Out before in: stock leaves before it comes back (a transfer undone, both sides).
   lines.sort((a, b) => a.quantity - b.quantity);
   const made = await post(organizationId, lines, { ...ctx, session });
@@ -335,6 +351,43 @@ async function reverse(organizationId, moves, ctx, session) {
   return made;
 }
 
+// Part of some out lines comes back (a challan's goods, a customer's return; D159): in lines from
+// the newest out line back, in the same batches and at the cost they left at, into their own godown
+// (or godownId). serials: the pieces that came back (else those still out, oldest first). Each
+// out line remembers how much came back (returnedQty), so nothing comes back twice. In the
+// caller's transaction.
+async function bringBack(organizationId, outMoves, quantity, ctx, { kind, serials = [], godownId } = {}, session) {
+  let left = q3(quantity);
+  const asked = new Set(serials.map((s) => String(s).trim()).filter(Boolean));
+  const lines = [];
+  const sorted = [...outMoves].filter((m) => m.quantity < 0 && !m.reversedBy).sort((a, b) => new Date(b.at) - new Date(a.at) || String(b._id).localeCompare(String(a._id)));
+  for (const move of sorted) {
+    if (left <= EPSILON) break;
+    const free = q3(-move.quantity - (move.returnedQty || 0));
+    if (free <= EPSILON) continue;
+    let take = q3(Math.min(free, left));
+    let pieces = [];
+    if (move.serials?.length) {
+      const out = (await StockSerial.find({ organizationId, productId: move.productId, outMoveId: move._id, status: 'out' }).sort({ createdAt: 1, _id: 1 }).select('serial').session(session).lean()).map((s) => s.serial);
+      pieces = (asked.size ? out.filter((s) => asked.has(s)) : out).slice(0, Math.floor(take));
+      if (asked.size && !pieces.length) continue;
+      take = pieces.length;
+      pieces.forEach((s) => asked.delete(s));
+    }
+    if (take <= EPSILON) continue;
+    lines.push({
+      productId: move.productId, godownId: godownId || move.godownId, quantity: take, kind, unitCostPaise: move.unitCostPaise,
+      batchNo: move.batchNo, expiry: move.expiry, serials: pieces, loose: true, returnOf: move._id, note: ctx.note || '',
+    });
+    await StockMove.updateOne({ _id: move._id }, { $inc: { returnedQty: take } }, { session });
+    left = q3(left - take);
+  }
+  if (left > EPSILON) {
+    throw httpError(409, 'MORE_THAN_WENT_OUT', asked.size ? `Not out on this document: ${[...asked].join(', ')}.` : `Only ${q3(quantity - left)} of it went out and has not come back yet.`, [{ field: 'quantity', message: String(q3(quantity - left)) }]);
+  }
+  return post(organizationId, lines, { ...ctx, session });
+}
+
 // An order undone (cancelled, or back before dispatch): its stock comes back.
 async function returnForOrder(order, session) {
   const moves = await StockMove.find({ organizationId: order.organizationId, 'ref.kind': 'order', 'ref.id': order._id, kind: 'sale', reversedBy: null }).session(session);
@@ -342,5 +395,5 @@ async function returnForOrder(order, session) {
 }
 
 module.exports = {
-  EPSILON, q3, averageCost, toBaseQuantity, defaultGodown, post, reverse, checkLowStock, ensureInventory, issueForOrder, returnForOrder, OPPOSITE,
+  EPSILON, q3, averageCost, toBaseQuantity, defaultGodown, post, reverse, bringBack, checkLowStock, ensureInventory, issueForOrder, returnForOrder, OPPOSITE,
 };

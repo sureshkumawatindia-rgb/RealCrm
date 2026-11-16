@@ -217,7 +217,11 @@ crmI18n.ready.then(function ordersPage() {
         ? `<a href="Inbox.html?c=${encodeURIComponent(o.catalogOrder?.conversationId || "")}"><i class="fa-brands fa-whatsapp"></i> ${escapeHtml(t("orders.fromCatalog"))}</a>`
         : o.source === "form" // D110: from a WhatsApp order form
           ? `<a href="Inbox.html?c=${encodeURIComponent(o.formOrder?.conversationId || "")}"><i class="fa-brands fa-whatsapp"></i> ${escapeHtml(t("orders.fromForm", { name: o.formOrder?.formName || "" }))}</a>`
-          : "";
+          : o.source === "counter" // D159: ERP's counter bill
+            ? `<a href="erp-counter.html"><i class="fa-solid fa-cash-register"></i> ${escapeHtml(t("orders.fromCounter"))}</a>`
+            : o.source === "challan" && o.challanId // D159: what a customer kept of a delivery challan
+              ? `<a href="erp-challans.html?id=${encodeURIComponent(o.challanId)}"><i class="fa-solid fa-truck-ramp-box"></i> ${escapeHtml(t("orders.fromChallan", { number: o.challanNumber || "" }))}</a>`
+              : "";
     const b = o.billTo || {};
     $("oCustomer").innerHTML = `<strong>${escapeHtml(b.name || "—")}</strong><div class="q-muted">${[b.company && b.company !== b.name ? b.company : "", b.address, [b.city, b.state].filter(Boolean).join(", "), b.gstin ? `GSTIN ${b.gstin}` : "", b.phone].filter(Boolean).map(escapeHtml).join("<br>")}</div>`;
     // A cart from the WhatsApp catalog may need a look (an unknown item, a price that changed).

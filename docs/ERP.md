@@ -8,8 +8,8 @@ checkpoint; what is built is marked with its decision number.
 | 1A | The suite foundation and the ERP's home | **Built** (D156, 2026-11-14) |
 | 1B | Inventory: godowns, the stock ledger, batches and serials, reorder alerts | **Built** (D157, 2026-11-15) |
 | 1C | Purchase: suppliers, purchase orders, goods received, purchase bills | **Built** (D158, 2026-11-16) |
-| 1D | Sales in the ERP: delivery challans, returns, price lists, counter bill | Next |
-| 1E | Accounts: double entry, books, P&L, balance sheet, GST summaries, Tally | — |
+| 1D | Sales in the ERP: delivery challans, returns, price lists, counter bill | **Built** (D159, 2026-11-16) |
+| 1E | Accounts: double entry, books, P&L, balance sheet, GST summaries, Tally | Next |
 | 1F | Manufacturing: bills of materials and production | — |
 | 1G | Ship: Hindi, phones, help, sample data, browser tests, website page, prices | — |
 
@@ -245,7 +245,67 @@ GST of a purchase, lines, suppliers, settle, ledger, payables, the forms' contex
 (`routes/erp.js`, `validators/purchase.js`). Stock lines of purchases are `ref.kind: 'purchase'`
 and are undone only by cancelling their document.
 
-## 6. Tests
+## 6. Sales (D159)
+
+The CRM's quotation → order → tax invoice stays as it is (with ERP on a dispatched order takes its
+stock through the ledger, D157). ERP adds the counter bill, delivery challans, sales returns and
+price lists. Their pages need the **ERP sales** module (`sales`): view, create, edit (price
+lists); **delete** = cancel a delivery challan. A sales return makes a credit note, so — as the
+CRM's credit notes — owners and admins record them. The ERP menu is now in three groups: Sales,
+Purchase and Stock.
+
+### 6.1 Price lists (`erp-price-lists.html`)
+Dealer, Wholesale, Retail … A list sells every product at its selling price less its discount (%),
+or at a rate of its own for a product. A customer (CRM contact, `Contact.priceListId`) is put on a
+list from the list's window; their list's rates come on quotations (the editor says so when the
+customer is chosen; `GET /erp/price-lists/for`, any member of a company with ERP on), on delivery
+challans and on the counter bill. One list is the counter's (default, for a walk-in customer).
+Rates are before GST.
+
+### 6.2 The counter bill (`erp-counter.html`)
+A sale over the counter in one go. Scan a barcode (scanned again: one more) or search; the rate is
+the list's — the customer's, else the counter's — and may be typed with GST in it (a shop's MRP,
+"Rates include GST"; the GST is taken out exactly as the server does). Units (2 box of 10), a
+discount %, the batch or serial numbers for products that keep them. A customer if known (their
+list comes with them; a GSTIN for a business), else a walk-in customer. Paid in cash (the change to
+give back is shown), UPI or card (with its reference), or on credit. Saved, it is an order (source
+counter) delivered at once, its stock out of the godown chosen (never below zero: the bill is
+refused), its tax invoice and its payment (paid in full: Payment Collected; part paid: the rest
+due). Over the counter the place of supply is the company's own state. The receipt prints on an
+80 mm label printer; the tax invoice as a PDF; a thank-you on WhatsApp. F2 saves, F4 starts the
+next bill. A tax invoice needs the company's GSTIN and address (Settings → Company).
+
+### 6.3 Delivery challans (`erp-challans.html`)
+Goods out of a godown without a tax invoice (GST Rule 55): sent ahead of the bill, on approval,
+for job work, or for another reason. Its lines go out of stock (**Sent on a delivery challan**) at
+the customer's list value; the PDF (DELIVERY CHALLAN, the consignee, values with GST, transport)
+goes with the goods. **Goods came back**: into stock again (**Back on a delivery challan**) in the
+same batches and pieces, at the cost they left at. What the customer keeps of goods sent ahead or
+on approval: **Make the invoice** — an order (source challan, delivered; its goods left on the
+challan, so it never takes stock again) with its tax invoice; the challan is closed. Cancelled, that
+order opens the challan again. A challan with nothing back or invoiced can be cancelled (its goods
+come back). Job work and other goods are never invoiced: they come back.
+
+### 6.4 Sales returns (`erp-returns.html`)
+Find the tax invoice (number, order or customer); enter what came back on each line (never more
+than is left on the invoice). A credit note is made against the invoice (its GST taken back, as the
+CRM's credit notes) and the goods come back into stock (**Back from an order**) at the cost they went
+out at, in the same batches and pieces — into the godown they left from, or another. Untick "Goods
+come back into stock" for a credit note alone (damaged, kept by the customer); only goods that went
+out with the order through the stock ledger can come back. Should the goods fail to go back, the
+credit note stands and the return says so (add them with a stock entry).
+
+### 6.5 The server
+`models/PriceList.js`, `DeliveryChallan.js`, `SalesReturn.js`; `Contact.priceListId`;
+`Order.source` counter | challan with `challanId`; the stock ledger's kinds `challan_out` /
+`challan_in`, and `returnedQty` / `returnOf` on its lines: part of an out line comes back
+(`inventoryService.bringBack`) — and an order or challan undone later only brings back the rest.
+An order's line in another unit of its product takes its stock in the product's own unit.
+`services/priceListService.js`, `services/salesService.js` (context, products, customers, counter,
+challans with PDF, returns); routes under `/api/v1/erp/price-lists`, `/sales/…`, `/counter`,
+`/challans`, `/returns`, `/invoices/:id/pdf` (`routes/erp.js`, `validators/sales.js`).
+
+## 7. Tests
 
 `backend/src/tests/suite.test.js` (the list, a company's apps, early access, the module, the
 home numbers, nothing from another company), `inventory.test.js` (the ledger, the average, units,
@@ -255,7 +315,10 @@ orders with CGST + SGST or IGST and their WhatsApp link and PDF, part deliveries
 or with their goods, duplicates, debit notes with goods back, payments and advances, the ledger,
 payables by age, reverse charge, cancelling, the register, the module, another company),
 `e2e/erp-purchase.spec.js` (a supplier, an order sent on WhatsApp, goods in part, the bill and a payment,
-To pay, the bill form on a phone), `e2e/erp-stock.spec.js` (Stock, an entry, godowns, the
+To pay, the bill form on a phone), `sales.test.js` (price lists, the counter bill with change, rates with
+GST, never below zero, challans out / back / invoiced / cancelled / reopened, serials back as they went,
+returns with the credit note and the stock, the module, another company), `e2e/erp-sales.spec.js` (price
+lists, two counter bills, a challan, a return, the quotation editor, a phone), `e2e/erp-stock.spec.js` (Stock, an entry, godowns, the
 ledger with undo and its spreadsheet, reports, labels, a phone), `backend/e2e/erp.spec.js` (the grid, early access
 from the platform, Settings → Apps, the ERP's home on a computer and a phone), the Hindi page
 check (`e2e/texts.spec.js`: the ERP's pages and the Apps tab).

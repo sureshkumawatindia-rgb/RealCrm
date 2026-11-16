@@ -7,7 +7,7 @@
 (function erpMoves() {
   const $ = (id) => document.getElementById(id);
   const LIMIT = 50;
-  const KINDS = ["opening", "adjust_in", "adjust_out", "transfer_in", "transfer_out", "sale", "sale_return", "reconcile"];
+  const KINDS = ["opening", "adjust_in", "adjust_out", "transfer_in", "transfer_out", "receipt", "purchase_return", "sale", "sale_return", "challan_out", "challan_in", "reconcile"];
   const state = { page: 1, items: [], productId: "", timer: null };
   const manager = isOrgManager();
   const member = getCurrentMember() || {};

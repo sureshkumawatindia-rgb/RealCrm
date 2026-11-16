@@ -104,6 +104,7 @@ const MODULES = [
   { key: "erp", label: "apps.erp.module", icon: "fa-boxes-stacked", app: "erp" },
   { key: "inventory", label: "apps.erp.inventory", icon: "fa-warehouse", app: "erp" }, // D157: ERP's stock
   { key: "purchase", label: "apps.erp.purchase", icon: "fa-cart-shopping", app: "erp" }, // D158: ERP's purchase
+  { key: "sales", label: "apps.erp.sales", icon: "fa-cash-register", app: "erp" }, // D159: ERP's sales
 ];
 const MODULE_LABEL = Object.fromEntries(MODULES.map((m) => [m.key, m.label]));
 // A new agent starts with the everyday sales and service pages.

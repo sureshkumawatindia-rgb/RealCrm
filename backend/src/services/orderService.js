@@ -76,6 +76,8 @@ function serializeOrder(order) {
     quotationId: order.quotationId || null,
     quotationNumber: order.quotationNumber || '',
     source: order.source || 'quotation',
+    challanId: order.challanId || null, // D159: made from a delivery challan
+    challanNumber: order.challanNumber || '',
     // G6 (D110): an order from a WhatsApp order form.
     formOrder: order.formOrder?.messageId
       ? { messageId: order.formOrder.messageId, conversationId: order.formOrder.conversationId || null, formId: order.formOrder.formId || null, formName: order.formOrder.formName || '' }
@@ -272,9 +274,15 @@ async function changeStage(req, id, { stage, note = '', cancelReason = '', dispa
     const organization = await Organization.findById(order.organizationId).session(session);
     invoiceOnDispatch = billingOf(organization).invoiceOnDispatch;
     // D157: with ERP on, a dispatched order always takes its stock (ERP's stock must stay true).
+    // D159: the goods of an order made from a delivery challan left on the challan; cancelled, the
+    // challan is open again (its goods are still with the customer).
     erpStock = suiteService.isOn(organization, 'erp');
-    if ((erpStock || billingOf(organization).reduceStockOnDispatch) && SHIPPED.includes(stage) && !order.stockReduced) await takeStock(order, session, erpStock);
-    if (order.stockReduced && (stage === 'Cancelled' || !SHIPPED.includes(stage))) await returnStock(order, session);
+    if (order.source !== 'challan') {
+      if ((erpStock || billingOf(organization).reduceStockOnDispatch) && SHIPPED.includes(stage) && !order.stockReduced) await takeStock(order, session, erpStock);
+      if (order.stockReduced && (stage === 'Cancelled' || !SHIPPED.includes(stage))) await returnStock(order, session);
+    } else if (stage === 'Cancelled' && order.challanId) {
+      await require('./salesService').reopenChallan(order, session); // eslint-disable-line global-require -- it uses this service
+    }
     order.stage = stage;
     order.history.push({ stage, from, at: now, ...by(req), note: String(stage === 'Cancelled' ? cancelReason : note || '').trim() });
     order.markModified('dispatch');

@@ -4,26 +4,32 @@ const stock = require('../services/stockService');
 const purchase = require('../services/purchaseService');
 const purchaseOrders = require('../services/purchaseOrderService');
 const purchaseBills = require('../services/purchaseBillService');
+const sales = require('../services/salesService');
+const priceLists = require('../services/priceListService');
+const invoices = require('../services/invoiceService');
 const { requireApp } = require('../services/suiteService');
 const { authenticate } = require('../middleware/auth');
-const { requirePermission } = require('../middleware/permissions');
+const { requirePermission, requireRole } = require('../middleware/permissions');
 const idempotency = require('../middleware/idempotency');
 const validate = require('../middleware/validate');
 const { idParams } = require('../validators/common');
 const { indiaDate } = require('../utils/dates');
 const schemas = require('../validators/erp');
 const p = require('../validators/purchase');
+const s = require('../validators/sales');
 
 // agreem360 ERP (Phase 1 of docs/SUITE_10_PHASES_PLAN.md; D156, D157; docs/ERP.md): only for a
 // company that turned ERP on (Settings → Apps). Its home needs the ERP module; its stock (godowns,
 // the ledger, entries and reports) the Stock module: view, create entries, edit godowns and
 // settings, delete = undo an entry. Purchase (D158: suppliers, purchase orders, goods receipts,
 // bills, debit notes, payments) the Purchase module: view, create, edit (and send or close an
-// order), delete = cancel a goods receipt, bill, debit note or payment.
+// order), delete = cancel a goods receipt, bill, debit note or payment. Sales (D159: the counter bill,
+// delivery challans, sales returns, price lists) the Sales module: delete = cancel a challan.
 const router = express.Router();
 router.use(authenticate, requireApp('erp'));
 const can = (action) => requirePermission('inventory', action);
 const buy = (action) => requirePermission('purchase', action);
+const sell = (action) => requirePermission('sales', action);
 const send = (res, data) => res.json({ success: true, data });
 const made = (res, data) => res.status(201).json({ success: true, data });
 
@@ -103,5 +109,48 @@ router.post('/debit-notes/:id/cancel', buy('delete'), validate({ params: idParam
 router.get('/supplier-payments', buy('view'), validate({ query: p.paymentList }), async (req, res) => send(res, await purchaseBills.listPayments(req, req.valid.query)));
 router.post('/supplier-payments', buy('create'), idempotency, validate({ body: p.paymentCreate }), async (req, res) => made(res, await purchaseBills.createPayment(req, req.body)));
 router.post('/supplier-payments/:id/cancel', buy('delete'), validate({ params: idParams, body: p.reason }), async (req, res) => send(res, await purchaseBills.cancelPayment(req, req.valid.params.id, req.body)));
+
+// --- sales (D159) ---
+// A customer's price list, for the quotation editor: any member of a company with ERP on.
+router.get('/price-lists/for', validate({ query: s.priceListFor }), async (req, res) => send(res, await priceLists.forRequest(req, req.valid.query)));
+router.get('/price-lists', sell('view'), async (req, res) => send(res, await priceLists.list(req)));
+router.post('/price-lists', sell('edit'), validate({ body: s.priceListCreate }), async (req, res) => made(res, await priceLists.create(req, req.body)));
+router.get('/price-lists/:id', sell('view'), validate({ params: idParams }), async (req, res) => send(res, await priceLists.get(req, req.valid.params.id)));
+router.patch('/price-lists/:id', sell('edit'), validate({ params: idParams, body: s.priceListUpdate }), async (req, res) => send(res, await priceLists.update(req, req.valid.params.id, req.body)));
+router.post('/price-lists/:id/items', sell('edit'), validate({ params: idParams, body: s.priceListItem }), async (req, res) => send(res, await priceLists.setItem(req, req.valid.params.id, req.body)));
+router.post('/price-lists/:id/customers', sell('edit'), validate({ params: idParams, body: s.priceListCustomer }), async (req, res) => send(res, await priceLists.setCustomer(req, req.valid.params.id, req.body)));
+
+router.get('/sales/context', sell('view'), async (req, res) => send(res, await sales.context(req)));
+router.get('/sales/products', sell('view'), validate({ query: s.products }), async (req, res) => send(res, await sales.products(req, req.valid.query)));
+router.get('/sales/customers', sell('view'), validate({ query: s.customers }), async (req, res) => send(res, await sales.customers(req, req.valid.query)));
+router.get('/counter', sell('view'), validate({ query: s.counterList }), async (req, res) => send(res, await sales.counterSales(req, req.valid.query)));
+router.post('/counter', sell('create'), idempotency, validate({ body: s.counter }), async (req, res) => made(res, await sales.counterSale(req, req.body)));
+// A bill's tax invoice or credit note as a PDF, for whoever sells (the CRM's own route needs its sales pages).
+router.get('/invoices/:id/pdf', sell('view'), validate({ params: idParams }), async (req, res) => {
+  const { buffer, fileName } = await invoices.pdf(req, req.valid.params.id);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+  res.send(buffer);
+});
+
+router.get('/challans', sell('view'), validate({ query: s.challanList }), async (req, res) => send(res, await sales.listChallans(req, req.valid.query)));
+router.post('/challans', sell('create'), idempotency, validate({ body: s.challanCreate }), async (req, res) => made(res, await sales.createChallan(req, req.body)));
+router.get('/challans/:id', sell('view'), validate({ params: idParams }), async (req, res) => send(res, await sales.getChallan(req, req.valid.params.id)));
+router.post('/challans/:id/return', sell('create'), idempotency, validate({ params: idParams, body: s.challanReturn }), async (req, res) => send(res, await sales.returnChallan(req, req.valid.params.id, req.body)));
+router.post('/challans/:id/invoice', sell('create'), idempotency, validate({ params: idParams, body: s.challanInvoice }), async (req, res) => send(res, await sales.invoiceChallan(req, req.valid.params.id, req.body)));
+router.post('/challans/:id/cancel', sell('delete'), validate({ params: idParams, body: s.reason }), async (req, res) => send(res, await sales.cancelChallan(req, req.valid.params.id, req.body)));
+router.get('/challans/:id/pdf', sell('view'), validate({ params: idParams }), async (req, res) => {
+  const { buffer, fileName } = await sales.challanPdf(req, req.valid.params.id);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+  res.send(buffer);
+});
+
+router.get('/returns/invoices', sell('view'), validate({ query: s.returnInvoices }), async (req, res) => send(res, await sales.invoicesForReturn(req, req.valid.query)));
+router.get('/returns/invoice/:id', sell('view'), validate({ params: idParams }), async (req, res) => send(res, await sales.invoiceForReturn(req, req.valid.params.id)));
+router.get('/returns', sell('view'), validate({ query: s.returnList }), async (req, res) => send(res, await sales.listReturns(req, req.valid.query)));
+// A return makes a credit note: owners and admins, as the CRM's credit notes (routes/invoices.js).
+router.post('/returns', sell('create'), requireRole('owner', 'admin'), idempotency, validate({ body: s.returnCreate }), async (req, res) => made(res, await sales.createReturn(req, req.body)));
+router.get('/returns/:id', sell('view'), validate({ params: idParams }), async (req, res) => send(res, await sales.getReturn(req, req.valid.params.id)));
 
 module.exports = router;

@@ -13,10 +13,9 @@
   const plural = (n, key) => t(`${key}.${n === 1 ? "one" : "many"}`, { n: count(n) });
   const day = (iso) => new Date(iso).toLocaleDateString(crmI18n.locale(), { day: "numeric", month: "short" });
   const kpi = (label, value, sub = "", cls = "") => `<div class="stat-card ${cls}"><div class="label">${escapeHtml(label)}</div><div class="value">${escapeHtml(String(value))}</div><div class="report-note">${escapeHtml(sub)}</div></div>`;
-  // What the next checkpoints of Phase 1 bring (1D–1F), in their order (stock came in 1B, D157;
-  // purchase in 1C, D158).
+  // What the next checkpoints of Phase 1 bring (1E–1F), in their order (stock came in 1B, D157;
+  // purchase in 1C, D158; sales in 1D, D159).
   const NEXT = [
-    ["sales", "fa-file-invoice"],
     ["accounts", "fa-book"],
     ["manufacturing", "fa-industry"],
   ];

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Theme and language before the page is drawn (CP5) -->
+    <script src="js/boot.js"></script>
+    <title>Price lists | agreem360</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="icon" type="image/png" href="./img/icons/icon-192.png" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/reports.css" />
+    <link rel="stylesheet" href="./css/erp.css" />
+  </head>
+  <body data-app="erp" data-app-name="ERP">
+    <!-- agreem360 ERP → Price lists (D159; docs/ERP.md section 6, js/erp-price-lists.js): wholesale, dealer, retail … and the customers on each. -->
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="mark"><img src="./img/icons/icon-192.png" alt="logo" /></span><span>agreem360</span>
+        </div>
+        <nav class="nav-group">
+          <a href="erp.html" class="nav-item"><i class="fa-solid fa-gauge"></i> ERP home</a>
+          <div class="nav-parent" data-group="erpSell">
+            <i class="fa-solid fa-cash-register"></i>
+            <span>Sales</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpSell">
+            <a href="erp-counter.html" class="nav-item"><i class="fa-solid fa-cash-register"></i> Counter bill</a>
+            <a href="erp-challans.html" class="nav-item"><i class="fa-solid fa-truck-ramp-box"></i> Delivery challans</a>
+            <a href="erp-returns.html" class="nav-item"><i class="fa-solid fa-rotate-left"></i> Sales returns</a>
+            <a href="erp-price-lists.html" class="nav-item active"><i class="fa-solid fa-tags"></i> Price lists</a>
+            <a href="Quotations.html" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Quotations</a>
+            <a href="Orders.html" class="nav-item"><i class="fa-solid fa-truck-fast"></i> Orders</a>
+          </div>
+          <div class="nav-parent" data-group="erpBuy">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Purchase</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpBuy">
+            <a href="erp-suppliers.html" class="nav-item"><i class="fa-solid fa-truck-field"></i> Suppliers</a>
+            <a href="erp-purchase-orders.html" class="nav-item"><i class="fa-solid fa-file-signature"></i> Purchase orders</a>
+            <a href="erp-grn.html" class="nav-item"><i class="fa-solid fa-dolly"></i> Goods received</a>
+            <a href="erp-bills.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Purchase bills</a>
+          </div>
+          <div class="nav-parent" data-group="erpStock">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>Stock</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpStock">
+            <a href="erp-stock.html" class="nav-item"><i class="fa-solid fa-boxes-stacked"></i> Stock</a>
+            <a href="erp-moves.html" class="nav-item"><i class="fa-solid fa-list-ol"></i> Stock ledger</a>
+            <a href="erp-godowns.html" class="nav-item"><i class="fa-solid fa-warehouse"></i> Godowns</a>
+            <a href="erp-reports.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Stock reports</a>
+          </div>
+          <a href="./Products.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Products</a>
+          <a href="./Settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="sidebar-user">
+            <img id="sidebar-user-avatar" src="" alt="" onerror="this.style.display = 'none'" />
+            <div>
+              <div class="sidebar-user-name" id="sidebar-user-name"></div>
+              <div class="sidebar-user-email" id="sidebar-user-email"></div>
+            </div>
+          </div>
+          <a href="#" class="logout-link" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</a>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <button id="menu-toggle" class="icon-btn" style="display: none" type="button" aria-label="Open navigation" data-i18n-aria-label="leads.open-navigation"><i class="fa-solid fa-bars"></i></button>
+            <h2 data-i18n="nav.erpPriceLists">Price lists</h2>
+          </div>
+        </header>
+
+        <div class="page">
+          <div class="erp-toolbar">
+            <p class="erp-intro" data-i18n="erp.pl.intro">A price list sells every product at its selling price less a discount, or at a rate of its own. Customers on a list get its prices on quotations, delivery challans and the counter bill; the default list is the counter's.</p>
+            <div class="erp-toolbar__right">
+              <button class="btn btn-primary" id="plAdd" type="button"><i class="fa-solid fa-plus"></i> <span data-i18n="erp.pl.add">Add a price list</span></button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="report-table erp-click-table" id="plTable"><p class="erp-empty"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="bulkbar.loading">Loading…</span></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="plModal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="plFormTitle">
+        <form id="plForm" novalidate>
+          <div class="modal-head"><h3 id="plFormTitle" data-i18n="erp.pl.add">Add a price list</h3><button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button></div>
+          <div class="modal-body">
+            <div class="field"><label for="plName" data-i18n="erp.pl.name">Name (Dealer, Wholesale, Retail …)</label><input id="plName" type="text" maxlength="60" required /></div>
+            <div class="field"><label for="plDiscount" data-i18n="erp.pl.discount">Discount off the selling price (%)</label><input id="plDiscount" type="number" min="0" max="100" step="0.01" inputmode="decimal" /></div>
+            <label class="erp-check buy-check"><input type="checkbox" id="plDefault" /> <span data-i18n="erp.pl.default">The counter's list (for a walk-in customer)</span></label>
+            <div class="field"><label for="plNotes" data-i18n="erp.sup.notes">Note</label><textarea id="plNotes" rows="2" maxlength="500"></textarea></div>
+            <p class="form-error" id="plError" role="alert" hidden></p>
+          </div>
+          <div class="modal-foot">
+            <button data-i18n="common.cancel" class="btn btn-outline" type="button" data-close>Cancel</button>
+            <button data-i18n="common.save" class="btn btn-primary" type="submit" id="plSave">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="plWin">
+      <div class="modal modal--doc" role="dialog" aria-modal="true" aria-labelledby="plWinTitle">
+        <div class="modal-head">
+          <div><h3 id="plWinTitle"></h3><p class="modal-subtitle erp-item-facts" id="plWinFacts"></p></div>
+          <button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" id="plWinBody"></div>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/erp-entry.js"></script>
+    <script src="js/erp-doc.js"></script>
+    <script src="js/erp-sell.js"></script>
+    <script src="js/erp-price-lists.js"></script>
+  </body>
+</html>

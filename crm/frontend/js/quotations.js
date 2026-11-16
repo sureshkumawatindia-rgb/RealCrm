@@ -177,6 +177,7 @@ crmI18n.ready.then(function quotationsPage() {
     priced: null,
     dirty: false,
     seq: 0,
+    priceList: null, // D159: the customer's ERP price list { name, discountPct, prices }
   };
   let lineKey = 0;
   const editable = () => can("edit") && (!ed.q || ed.q.status === "Draft") && (ed.q || can("create"));
@@ -189,10 +190,26 @@ crmI18n.ready.then(function quotationsPage() {
     lineKey += 1;
     return { key: String(lineKey), productId: "", name: "", hsnSac: "", unit: "", quantity: "1", price: "", discountType: "amount", discount: "", gst: "", ...values };
   }
+  // D159: a customer on an ERP price list gets its rate (its own, else the selling price less its discount).
+  function listRate(product) {
+    const list = ed.priceList;
+    if (!list) return product.pricePaise || 0;
+    return list.prices[String(product.id)] ?? Math.round(((product.pricePaise || 0) * (100 - (list.discountPct || 0))) / 100);
+  }
+  async function loadPriceList({ leadId, contactId } = {}) {
+    ed.priceList = null;
+    if (!leadId && !contactId) return;
+    try {
+      ed.priceList = (await crmApi(`/erp/price-lists/for?${leadId ? `leadId=${encodeURIComponent(leadId)}` : `contactId=${encodeURIComponent(contactId)}`}`)).priceList;
+      if (ed.priceList) showToast(t("quotes.priceList", { name: ed.priceList.name }), "info");
+    } catch {
+      ed.priceList = null; // ERP off, or no list
+    }
+  }
   function lineFromProduct(product, quantity = 1) {
     return newLine({
       productId: String(product.id), name: product.name, hsnSac: product.hsnSac || "", unit: product.unit || "",
-      quantity: String(quantity || 1), price: String((product.pricePaise || 0) / 100), gst: String(product.gstRatePct ?? 0),
+      quantity: String(quantity || 1), price: String(listRate(product) / 100), gst: String(product.gstRatePct ?? 0),
     });
   }
   function lineFromSaved(item) {
@@ -617,6 +634,7 @@ crmI18n.ready.then(function quotationsPage() {
       showToast(apiErrorMessage(error, t("quotes.err.customer")), "error");
       ed.customer = null;
     }
+    if (ed.customer) await loadPriceList({ leadId, contactId });
     // A lead's product and quantity make the first line.
     if (leadId && !ed.lines.some(usable)) {
       try {
@@ -642,6 +660,7 @@ crmI18n.ready.then(function quotationsPage() {
     ed.billTo = {};
     ed.lines = [];
     ed.priced = null;
+    ed.priceList = null;
     ed.dirty = false;
     ["qTerms", "qNotes", "qValid", "qPickerInput"].forEach((id) => { $(id).value = ""; });
     $("qPickerResults").innerHTML = "";
@@ -692,6 +711,7 @@ crmI18n.ready.then(function quotationsPage() {
     watchApproval();
     // A draft's warnings (e.g. the state was assumed) come from a fresh preview.
     if (editable()) schedulePreview();
+    if (editable()) loadPriceList({ leadId: q.leadId, contactId: q.contactId });
   }
 
   async function openExisting(id) {
