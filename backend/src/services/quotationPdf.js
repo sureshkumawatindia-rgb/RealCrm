@@ -182,6 +182,8 @@ async function renderDocumentPdf({
   organization, info, title, tag, meta, seller = {}, billTo = {}, supply = {}, items = [], totals = {},
   stateCodes = false, contactLines = true, subtotal = true, totalLabel = 'Total', afterTotal = [],
   bank: withBank = true, payment = null, terms = '', notes = '', notesTitle = 'Note', link = '', watermark = '',
+  // A purchase order (D158): the supplier's block, and what is assumed when their state is not known.
+  partyLabel = 'BILL TO', assumedNote = 'Customer\'s state not known: seller\'s state assumed',
 }) {
   const billing = billingOf(organization);
   const logo = await logoOf(organization);
@@ -193,7 +195,7 @@ async function renderDocumentPdf({
 
   // --- the customer (left) and the supply (right) ---
   const blockTop = y;
-  let leftY = text('BILL TO', LEFT, y, { font: 'bold', size: 7.5, color: COLOR.muted });
+  let leftY = text(partyLabel, LEFT, y, { font: 'bold', size: 7.5, color: COLOR.muted });
   leftY = text(billTo.name || '—', LEFT, leftY + 1, { font: 'bold', size: 10.5, width: 300 });
   const state = billTo.state || stateName(billTo.stateCode);
   const billLines = [
@@ -212,7 +214,7 @@ async function renderDocumentPdf({
   let rightY = text('PLACE OF SUPPLY', 360, blockTop, { font: 'bold', size: 7.5, color: COLOR.muted, width: RIGHT - 360, align: 'right' });
   rightY = text(place, 360, rightY + 1, { font: 'bold', size: 10, width: RIGHT - 360, align: 'right' });
   rightY = text(supplyKind, 360, rightY + 1, { size: 8.5, color: COLOR.muted, width: RIGHT - 360, align: 'right' });
-  if (supply.stateAssumed) rightY = text('Customer\'s state not known: seller\'s state assumed', 360, rightY + 1, { size: 7.5, color: COLOR.muted, width: RIGHT - 360, align: 'right' });
+  if (supply.stateAssumed) rightY = text(assumedNote, 360, rightY + 1, { size: 7.5, color: COLOR.muted, width: RIGHT - 360, align: 'right' });
   y = Math.max(leftY, rightY) + 12;
 
   // --- items ---

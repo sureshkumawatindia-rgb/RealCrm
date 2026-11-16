@@ -11,6 +11,7 @@ const MODULES = Object.freeze([
   'projects', // D92
   'erp', // D156: agreem360 ERP (constants/suiteProducts.js), with the app on for the company
   'inventory', // D157: ERP's stock — godowns, the stock ledger, entries and reports
+  'purchase', // D158: ERP's purchase — suppliers, purchase orders, goods receipts, bills and payments
 ]);
 
 // The page names the Account Champions grid shows (old browser data stored these labels).
@@ -18,7 +19,7 @@ const MODULE_LABELS = Object.freeze({
   dashboard: 'Dashboard', customers: 'Customers', leads: 'Leads', accounts: 'Accounts', deals: 'Deals',
   tasks: 'Tasks', calendar: 'Calendar', marketing: 'Marketing', automation: 'Sales Automation', support: 'Support',
   reports: 'Reports & Analytics', insights: 'AI Insights', documents: 'Documents', products: 'Products', settings: 'Settings',
-  inbox: 'Inbox', projects: 'Projects', erp: 'ERP', inventory: 'Stock',
+  inbox: 'Inbox', projects: 'Projects', erp: 'ERP', inventory: 'Stock', purchase: 'Purchase',
 });
 
 const ACTIONS = Object.freeze(['view', 'create', 'edit', 'delete']);

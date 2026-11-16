@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const TaxInvoice = require('../models/TaxInvoice');
+const { payablesOf } = require('./purchaseService');
 const { indiaDate } = require('../utils/dates');
 
 // agreem360 ERP (Phase 1 of docs/SUITE_10_PHASES_PLAN.md; D156, docs/ERP.md). Its home screen: the
@@ -10,6 +11,8 @@ const { indiaDate } = require('../utils/dates');
 // product: whoever has its module sees the company's figures, not only their own orders.
 // Stock comes from the stock ledger (D157, services/inventoryService.js): its value at the weighted
 // average cost, and also at the selling price; low = at or below the reorder level.
+// Money to pay comes from purchase (D158, services/purchaseService.js): the suppliers' bills not yet
+// settled, by how late they are.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const AGE_BUCKETS = [['0-30', 30], ['31-60', 60], ['60+', Infinity]];
@@ -108,13 +111,15 @@ async function recentInvoices(organizationId) {
 // GET /erp/summary
 async function summary(req, now = new Date()) {
   const organizationId = new mongoose.Types.ObjectId(String(req.tenant.organizationId));
-  const [salesNow, money, goods, invoices] = await Promise.all([
+  const [salesNow, money, goods, invoices, owed] = await Promise.all([
     sales(organizationId, startOfIndiaDay(now), startOfIndiaMonth(now)),
     receivables(organizationId, now),
     stock(organizationId),
     recentInvoices(organizationId),
+    payablesOf(organizationId, now),
   ]);
-  return { at: now.toISOString(), sales: salesNow, receivables: money, stock: goods, recentInvoices: invoices };
+  const payables = { count: owed.count, duePaise: owed.duePaise, overduePaise: owed.overduePaise, creditPaise: owed.creditPaise, buckets: owed.buckets, dueSoon: owed.dueSoon.slice(0, 5) };
+  return { at: now.toISOString(), sales: salesNow, receivables: money, payables, stock: goods, recentInvoices: invoices };
 }
 
 module.exports = { summary };

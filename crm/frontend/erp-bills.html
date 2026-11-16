@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Theme and language before the page is drawn (CP5) -->
+    <script src="js/boot.js"></script>
+    <title>Purchase bills | agreem360</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="icon" type="image/png" href="./img/icons/icon-192.png" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/reports.css" />
+    <link rel="stylesheet" href="./css/erp.css" />
+  </head>
+  <body data-app="erp" data-app-name="ERP">
+    <!-- agreem360 ERP → Purchase bills (D158; docs/ERP.md section 5, js/erp-bills.js): suppliers' bills with input GST, payments to suppliers, debit notes, and what is to pay by age. -->
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="mark"><img src="./img/icons/icon-192.png" alt="logo" /></span><span>agreem360</span>
+        </div>
+        <nav class="nav-group">
+          <a href="erp.html" class="nav-item"><i class="fa-solid fa-gauge"></i> ERP home</a>
+          <a href="erp-stock.html" class="nav-item"><i class="fa-solid fa-boxes-stacked"></i> Stock</a>
+          <a href="erp-moves.html" class="nav-item"><i class="fa-solid fa-list-ol"></i> Stock ledger</a>
+          <a href="erp-godowns.html" class="nav-item"><i class="fa-solid fa-warehouse"></i> Godowns</a>
+          <a href="erp-reports.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Stock reports</a>
+          <a href="erp-suppliers.html" class="nav-item"><i class="fa-solid fa-truck-field"></i> Suppliers</a>
+          <a href="erp-purchase-orders.html" class="nav-item"><i class="fa-solid fa-file-signature"></i> Purchase orders</a>
+          <a href="erp-grn.html" class="nav-item"><i class="fa-solid fa-dolly"></i> Goods received</a>
+          <a href="erp-bills.html" class="nav-item active"><i class="fa-solid fa-file-invoice-dollar"></i> Purchase bills</a>
+          <a href="./Products.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Products</a>
+          <a href="Quotations.html" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Quotations</a>
+          <a href="Orders.html" class="nav-item"><i class="fa-solid fa-truck-fast"></i> Orders</a>
+          <a href="./Settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="sidebar-user">
+            <img id="sidebar-user-avatar" src="" alt="" onerror="this.style.display = 'none'" />
+            <div>
+              <div class="sidebar-user-name" id="sidebar-user-name"></div>
+              <div class="sidebar-user-email" id="sidebar-user-email"></div>
+            </div>
+          </div>
+          <a href="#" class="logout-link" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</a>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <button id="menu-toggle" class="icon-btn" style="display: none" type="button" aria-label="Open navigation" data-i18n-aria-label="leads.open-navigation"><i class="fa-solid fa-bars"></i></button>
+            <h2 data-i18n="nav.erpBills">Purchase bills</h2>
+          </div>
+        </header>
+
+        <div class="page">
+          <div class="erp-toolbar">
+            <div class="report-tabs" role="tablist" aria-label="Purchase bills" data-i18n-aria-label="nav.erpBills">
+              <button class="report-tab active" type="button" role="tab" data-bl-tab="bills"><i class="fa-solid fa-file-invoice-dollar"></i> <span data-i18n="erp.bill.tab">Bills</span></button>
+              <button class="report-tab" type="button" role="tab" data-bl-tab="payments"><i class="fa-solid fa-money-bill-transfer"></i> <span data-i18n="erp.pay.tab">Payments</span></button>
+              <button class="report-tab" type="button" role="tab" data-bl-tab="notes"><i class="fa-solid fa-rotate-left"></i> <span data-i18n="erp.dn.tab">Debit notes</span></button>
+              <button class="report-tab" type="button" role="tab" data-bl-tab="payables"><i class="fa-solid fa-hourglass-half"></i> <span data-i18n="erp.payables.tab">To pay</span></button>
+            </div>
+          </div>
+          <div class="erp-toolbar" id="blBar">
+            <div class="erp-filters">
+              <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="blQ" placeholder="Search number, supplier or GSTIN" data-i18n-placeholder="erp.bill.search" aria-label="Search number, supplier or GSTIN" data-i18n-aria-label="erp.bill.search" /></div>
+              <select class="filter" id="blStatus" aria-label="Show" data-i18n-aria-label="deliv.show">
+                <option value="" data-i18n="erp.bill.f.all">All (not cancelled)</option>
+                <option value="due" data-i18n="erp.bill.f.due">Still to pay</option>
+                <option value="overdue" data-i18n="erp.bill.f.overdue">Overdue</option>
+                <option value="paid" data-i18n="erp.buy.status.bill.paid">Paid</option>
+                <option value="cancelled" data-i18n="erp.buy.status.bill.cancelled">Cancelled</option>
+              </select>
+              <label class="erp-date"><span data-i18n="erp.moves.from">From</span> <input type="date" id="blFrom" /></label>
+              <label class="erp-date"><span data-i18n="erp.moves.to">To</span> <input type="date" id="blTo" /></label>
+            </div>
+            <div class="erp-toolbar__right">
+              <button class="btn btn-outline" id="blCsv" type="button"><i class="fa-solid fa-file-csv"></i> <span data-i18n="erp.bill.register">Purchase register</span></button>
+              <button class="btn btn-primary" id="blAdd" type="button"><i class="fa-solid fa-plus"></i> <span id="blAddText" data-i18n="erp.bill.new">Record a bill</span></button>
+            </div>
+          </div>
+          <p class="text-muted erp-count" id="blSummary"></p>
+          <div class="panel" id="blPanel">
+            <div class="report-table erp-click-table" id="blTable"><p class="erp-empty"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="bulkbar.loading">Loading…</span></p></div>
+            <div class="data-actions erp-more"><button data-i18n="list.more" class="btn btn-outline" id="blMore" type="button" hidden>Show more</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="billModal">
+      <div class="modal modal--doc" role="dialog" aria-modal="true" aria-labelledby="billFormTitle">
+        <form id="billForm" novalidate>
+          <div class="modal-head"><h3 id="billFormTitle" data-i18n="erp.bill.new">Record a bill</h3><button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button></div>
+          <div class="modal-body">
+            <div class="field-row">
+              <div class="field ee-product"><label for="billSupplier" data-i18n="erp.buy.supplier">Supplier</label><input id="billSupplier" type="search" autocomplete="off" placeholder="Search your suppliers" data-i18n-placeholder="erp.buy.supplierPh" /><ul class="ee-suggest" id="billSupplierList" role="listbox" hidden></ul><small class="settings-hint" id="billSupplierHint"></small></div>
+              <div class="field"><label for="billNo" data-i18n="erp.bill.no">Supplier's bill number</label><input id="billNo" type="text" maxlength="40" autocomplete="off" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="billDate" data-i18n="erp.bill.date">Bill date</label><input id="billDate" type="date" /></div>
+              <div class="field"><label for="billDue" data-i18n="erp.bill.due">Due date</label><input id="billDue" type="date" /><small class="settings-hint" id="billDueHint"></small></div>
+            </div>
+            <div class="field"><label for="billGoods" data-i18n="erp.bill.goods">The goods on this bill</label>
+              <select id="billGoods">
+                <option value="with" data-i18n="erp.bill.goods.with">Came with this bill: bring them into stock now</option>
+                <option value="receipts" data-i18n="erp.bill.goods.receipts">Already received: choose the goods received</option>
+                <option value="none" data-i18n="erp.bill.goods.none">No goods (services, freight, expenses)</option>
+              </select>
+            </div>
+            <div class="field-row" id="billWithRow">
+              <div class="field"><label for="billGodown" data-i18n="erp.grn.godown">Into godown</label><select id="billGodown"></select></div>
+              <div class="field"><label for="billReceived" data-i18n="erp.grn.date">Received on</label><input id="billReceived" type="date" /></div>
+            </div>
+            <div class="field" id="billReceiptsField"><span class="buy-label" data-i18n="erp.bill.receipts">Goods received, not billed yet</span><div id="billReceipts" class="buy-checks"></div></div>
+            <div id="billLines"></div>
+            <div class="field-row">
+              <div class="field"><label for="billTax" data-i18n="erp.bill.tax">GST on the bill</label>
+                <select id="billTax">
+                  <option value="" data-i18n="erp.bill.tax.auto">As the states say</option>
+                  <option value="intra" data-i18n="erp.bill.tax.intra">CGST + SGST</option>
+                  <option value="inter" data-i18n="erp.bill.tax.inter">IGST</option>
+                </select>
+              </div>
+              <div class="field"><label for="billRound" data-i18n="erp.bill.round">Round off as on the bill (₹)</label><input id="billRound" type="number" min="-1" max="1" step="0.01" inputmode="decimal" /></div>
+            </div>
+            <label class="erp-check buy-check"><input type="checkbox" id="billItc" checked /> <span data-i18n="erp.bill.itc">The GST on it can be claimed (input tax credit)</span></label>
+            <label class="erp-check buy-check"><input type="checkbox" id="billRcm" /> <span data-i18n="erp.bill.rcm">Reverse charge: the supplier charges no GST, we pay it</span></label>
+            <div class="field"><label for="billNotes" data-i18n="erp.sup.notes">Note</label><textarea id="billNotes" rows="2" maxlength="1000"></textarea></div>
+            <p class="form-error" id="billError" role="alert" hidden></p>
+          </div>
+          <div class="modal-foot">
+            <button data-i18n="common.cancel" class="btn btn-outline" type="button" data-close>Cancel</button>
+            <button data-i18n="common.save" class="btn btn-primary" type="submit" id="billSave">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="payModal">
+      <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="payFormTitle">
+        <form id="payForm" novalidate>
+          <div class="modal-head"><h3 id="payFormTitle" data-i18n="erp.pay.new">Record a payment</h3><button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button></div>
+          <div class="modal-body">
+            <div class="field ee-product"><label for="paySupplier" data-i18n="erp.buy.supplier">Supplier</label><input id="paySupplier" type="search" autocomplete="off" placeholder="Search your suppliers" data-i18n-placeholder="erp.buy.supplierPh" /><ul class="ee-suggest" id="paySupplierList" role="listbox" hidden></ul><small class="settings-hint" id="paySupplierHint"></small></div>
+            <div class="field-row">
+              <div class="field"><label for="payAmount" data-i18n="erp.pay.amount">Amount paid (₹)</label><input id="payAmount" type="number" min="0" step="0.01" inputmode="decimal" /></div>
+              <div class="field"><label for="payDate" data-i18n="erp.pay.date">Paid on</label><input id="payDate" type="date" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="payMode" data-i18n="erp.pay.mode">How</label>
+                <select id="payMode">
+                  <option value="bank" data-i18n="erp.pay.mode.bank">Bank transfer</option>
+                  <option value="upi" data-i18n="erp.pay.mode.upi">UPI</option>
+                  <option value="cash" data-i18n="erp.pay.mode.cash">Cash</option>
+                  <option value="cheque" data-i18n="erp.pay.mode.cheque">Cheque</option>
+                  <option value="other" data-i18n="erp.pay.mode.other">Other</option>
+                </select>
+              </div>
+              <div class="field"><label for="payRef" data-i18n="erp.pay.ref">UTR or cheque number</label><input id="payRef" type="text" maxlength="80" autocomplete="off" /></div>
+            </div>
+            <div class="field"><span class="buy-label" data-i18n="erp.pay.bills">For these bills</span><div id="payBills" class="buy-checks"></div><small class="settings-hint" data-i18n="erp.pay.billsHint">Tick none, and the oldest bills are settled first. What is left waits as an advance for the next bill.</small></div>
+            <div class="field"><label for="payNotes" data-i18n="erp.sup.notes">Note</label><textarea id="payNotes" rows="2" maxlength="500"></textarea></div>
+            <p class="form-error" id="payError" role="alert" hidden></p>
+          </div>
+          <div class="modal-foot">
+            <button data-i18n="common.cancel" class="btn btn-outline" type="button" data-close>Cancel</button>
+            <button data-i18n="common.save" class="btn btn-primary" type="submit" id="paySave">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="dnModal">
+      <div class="modal modal--doc" role="dialog" aria-modal="true" aria-labelledby="dnFormTitle">
+        <form id="dnForm" novalidate>
+          <div class="modal-head"><h3 id="dnFormTitle" data-i18n="erp.dn.new">New debit note</h3><button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button></div>
+          <div class="modal-body">
+            <div class="field-row">
+              <div class="field ee-product"><label for="dnSupplier" data-i18n="erp.buy.supplier">Supplier</label><input id="dnSupplier" type="search" autocomplete="off" placeholder="Search your suppliers" data-i18n-placeholder="erp.buy.supplierPh" /><ul class="ee-suggest" id="dnSupplierList" role="listbox" hidden></ul><small class="settings-hint" id="dnSupplierHint"></small></div>
+              <div class="field"><label for="dnBill" data-i18n="erp.dn.bill">Against bill</label><select id="dnBill"></select></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="dnDate" data-i18n="erp.dn.date">Date</label><input id="dnDate" type="date" /></div>
+              <div class="field"><label for="dnReason" data-i18n="erp.dn.reason">Why</label><input id="dnReason" type="text" maxlength="300" placeholder="Damaged, wrong size, rate difference…" data-i18n-placeholder="erp.dn.reasonPh" /></div>
+            </div>
+            <label class="erp-check buy-check"><input type="checkbox" id="dnGoods" /> <span data-i18n="erp.dn.goods">Goods go back to the supplier (out of stock)</span></label>
+            <div class="field" id="dnGodownField"><label for="dnGodown" data-i18n="erp.dn.godown">From godown</label><select id="dnGodown"></select></div>
+            <div class="buy-fill"><button class="btn btn-outline btn-sm" type="button" id="dnFill"><i class="fa-solid fa-copy"></i> <span data-i18n="erp.dn.fill">Copy the bill's lines</span></button></div>
+            <div id="dnLines"></div>
+            <div class="field"><label for="dnNotes" data-i18n="erp.sup.notes">Note</label><textarea id="dnNotes" rows="2" maxlength="1000"></textarea></div>
+            <p class="form-error" id="dnError" role="alert" hidden></p>
+          </div>
+          <div class="modal-foot">
+            <button data-i18n="common.cancel" class="btn btn-outline" type="button" data-close>Cancel</button>
+            <button data-i18n="common.save" class="btn btn-primary" type="submit" id="dnSave">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="billWin">
+      <div class="modal modal--doc" role="dialog" aria-modal="true" aria-labelledby="billWinTitle">
+        <div class="modal-head">
+          <div><h3 id="billWinTitle"></h3><p class="modal-subtitle erp-item-facts" id="billWinFacts"></p></div>
+          <button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" id="billWinBody"></div>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/erp-entry.js"></script>
+    <script src="js/erp-doc.js"></script>
+    <script src="js/erp-bills.js"></script>
+  </body>
+</html>

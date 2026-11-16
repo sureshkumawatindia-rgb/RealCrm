@@ -7,8 +7,8 @@ checkpoint; what is built is marked with its decision number.
 |---|---|---|
 | 1A | The suite foundation and the ERP's home | **Built** (D156, 2026-11-14) |
 | 1B | Inventory: godowns, the stock ledger, batches and serials, reorder alerts | **Built** (D157, 2026-11-15) |
-| 1C | Purchase: suppliers, purchase orders, goods received, purchase bills | Next |
-| 1D | Sales in the ERP: delivery challans, returns, price lists, counter bill | — |
+| 1C | Purchase: suppliers, purchase orders, goods received, purchase bills | **Built** (D158, 2026-11-16) |
+| 1D | Sales in the ERP: delivery challans, returns, price lists, counter bill | Next |
 | 1E | Accounts: double entry, books, P&L, balance sheet, GST summaries, Tally | — |
 | 1F | Manufacturing: bills of materials and production | — |
 | 1G | Ship: Hindi, phones, help, sample data, browser tests, website page, prices | — |
@@ -156,12 +156,106 @@ to the product, so a scanner finds them in any stock entry.
 `services/stockService.js` (godowns, entries, settings, lists, reports, lookup); routes under
 `/api/v1/erp/stock…` and `/api/v1/erp/godowns` (`routes/erp.js`, `validators/erp.js`).
 
-## 5. Tests
+## 5. Purchase (D158)
+
+What the company buys, from whom, what came in and what it owes. Its pages need the **Purchase**
+module (`purchase`, Settings → Team & Access, shown while ERP is on): view, create, edit (and send
+or close an order); **delete** = cancel a goods receipt, bill, debit note or payment (agents need
+the extra "delete" grant). Owners and admins have all of it. Suppliers' numbers are not hidden from
+agents (D65 hides customers' numbers; whoever buys must call the supplier).
+
+Every document has its own number per financial year (April–March): `PO/26-27/0001` purchase
+order, `GRN/…` goods received, `PB/…` purchase bill, `DN/…` debit note, `PAY/…` payment.
+Amounts are paise; rates are before GST; dates are India days.
+
+### 5.1 Suppliers (`erp-suppliers.html`)
+Name, contact person, mobile (kept as +91…, WhatsApp), GSTIN (its first two digits are the state),
+address, credit days (a bill is due that many days after its date), an opening balance (owed to
+them, or paid ahead), bank and UPI. One supplier per GSTIN and per name. **A contact can be a
+customer, a supplier or both**: "Fill from a CRM contact" copies a CRM contact and links it (once).
+A supplier's window: what is owed and paid ahead, bills to pay, orders still to come, the ledger
+(every bill, debit note and payment with the running balance) and its details; archive / bring back.
+
+### 5.2 GST of a purchase
+The supplier supplies; the place of supply is the company's own state (Settings → Company: its
+GSTIN, else its state). Supplier in the same state: CGST + SGST (UTGST in a Union Territory);
+another state: IGST; supplier's state not known: the company's own state is assumed (a warning).
+A bill may say otherwise ("GST on the bill": CGST + SGST or IGST, as the supplier charged it).
+Totals are rounded to the rupee as Settings → Billing says, or to the round off typed from the bill.
+
+### 5.3 Purchase orders (`erp-purchase-orders.html`)
+Lines: products (searched or scanned; their HSN, unit and GST rate come with them, the rate is the
+usual buying rate per the unit chosen — a box of 12 costs 12 pieces) or lines of their own
+(freight, a service); discount %; deliver by; deliver to (a godown); terms (empty: the last order's).
+**Send on WhatsApp** opens WhatsApp on the person's own phone or computer with the message (English
+or Hindi, as the page) and the order's PDF link `/po/<signed id>` (no sign-in, cannot be guessed,
+`routes/purchaseOrderLinks.js`); the order is marked Sent. The PDF says PURCHASE ORDER, the
+supplier's block, the place of supply, the lines with GST, the totals, the terms and where to
+deliver. An order can be changed while nothing has come against it; **Cancel** when nothing came,
+**Close** when part came and the rest will not. States: Not sent, Sent, Part received, Received,
+Closed, Cancelled; late = past its date and still waiting.
+
+### 5.4 Goods received (`erp-grn.html`)
+Against an order — each line shows what is still to come; enter what came now (part deliveries,
+as many as needed; never more than ordered: the extra is received without the order) — or without
+an order. Into a godown, on a day, with the supplier's challan number; batches with expiry and
+serial numbers for products that keep them. Each line goes into the stock ledger as **Received
+from a supplier** at its rate before GST (the order's rate after its discount): the GST is claimed
+back as input tax, so it is not the stock's cost. The product's usual buying rate becomes that rate.
+A receipt not on a bill can be cancelled while its goods are still in stock (its stock goes back
+out; once some of it has gone out, return it with a debit note instead).
+
+### 5.5 Purchase bills (`erp-bills.html`, tab Bills)
+Recorded as the supplier wrote it: their bill number (once per supplier — a bill entered twice is
+refused), bill date (not after today), due date (bill date + credit days, or typed). The goods on it
+either **came with the bill** (they come into stock now: a goods receipt is made with it), or were
+**already received** (tick the goods receipts it covers; their lines fill the bill; a receipt is
+billed once), or there are **none** (services, freight, expenses). Quantities that differ from what
+came in are a warning, not a stop. **Input tax credit**: the bill's GST can be claimed (untick when it
+cannot). **Reverse charge**: the supplier charges no GST; the company pays it to the government and
+claims it back, so the supplier is owed the value before GST. Amounts are not edited afterwards
+(cancel and enter again); the supplier's number, due date, ITC and note can be. Cancelling a bill:
+goods it brought in go back out, receipts it named can be billed again, what was paid on it settles
+the next bills. **Purchase register**: a spreadsheet of bills and debit notes with the supplier's
+GSTIN and state, taxable value, CGST, SGST/UTGST, IGST, round off, total, ITC and reverse charge.
+
+### 5.6 Debit notes (tab Debit notes)
+Against a bill (never more than is left of it) or the supplier alone (an amount they give back).
+**Goods go back** takes them out of a godown (Returned to a supplier, at the note's rate); without
+it the note is only money (a rate difference, a shortage). Cancelling it brings the goods back.
+
+### 5.7 Payments and what is owed (tabs Payments, To pay)
+A payment (cash, bank transfer, UPI, cheque; UTR or cheque number) settles the bills ticked with it
+first, then the oldest; what is left waits as an **advance** and settles the next bill when it comes.
+What each bill still needs is worked out again from all of a supplier's documents whenever one
+changes (`purchaseService.settle`): the opening balance and bills are owed, debit notes settle their
+own bill first, payments their chosen bills, then the oldest first. Cancelling a payment makes what
+it settled owed again. **To pay**: what is owed, overdue and paid ahead; by how late (not due, 1–30,
+31–60, over 60 days); due in the next 7 days; most overdue; by supplier with **Pay**. The ERP's home
+shows money to pay next to money to come in.
+
+### 5.8 The server
+`models/Supplier.js`, `PurchaseOrder.js`, `GoodsReceipt.js`, `PurchaseBill.js` (bills and debit
+notes), `SupplierPayment.js`, `schemas/purchaseParts.js`; `services/purchaseService.js` (numbers,
+GST of a purchase, lines, suppliers, settle, ledger, payables, the forms' context and products),
+`purchaseOrderService.js` (orders, the PDF and link, goods receipts in and out of stock),
+`purchaseBillService.js` (bills, debit notes, payments, the register); routes under
+`/api/v1/erp/suppliers`, `/purchase-orders`, `/goods-receipts`, `/purchase-bills`,
+`/debit-notes`, `/supplier-payments`, `/payables`, `/purchase/context`, `/purchase/products`
+(`routes/erp.js`, `validators/purchase.js`). Stock lines of purchases are `ref.kind: 'purchase'`
+and are undone only by cancelling their document.
+
+## 6. Tests
 
 `backend/src/tests/suite.test.js` (the list, a company's apps, early access, the module, the
 home numbers, nothing from another company), `inventory.test.js` (the ledger, the average, units,
 batches, serials, godowns, counts and undo, orders and Products, the bell, reports, barcodes, the
-module, another company, catching up), `e2e/erp-stock.spec.js` (Stock, an entry, godowns, the
+module, another company, catching up), `purchase.test.js` (suppliers and CRM contacts, the forms' products,
+orders with CGST + SGST or IGST and their WhatsApp link and PDF, part deliveries, bills from receipts
+or with their goods, duplicates, debit notes with goods back, payments and advances, the ledger,
+payables by age, reverse charge, cancelling, the register, the module, another company),
+`e2e/erp-purchase.spec.js` (a supplier, an order sent on WhatsApp, goods in part, the bill and a payment,
+To pay, the bill form on a phone), `e2e/erp-stock.spec.js` (Stock, an entry, godowns, the
 ledger with undo and its spreadsheet, reports, labels, a phone), `backend/e2e/erp.spec.js` (the grid, early access
 from the platform, Settings → Apps, the ERP's home on a computer and a phone), the Hindi page
-check (`e2e/texts.spec.js`: `erp.html` and the Apps tab).
+check (`e2e/texts.spec.js`: the ERP's pages and the Apps tab).

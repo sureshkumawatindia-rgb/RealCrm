@@ -12,6 +12,7 @@ const routes = require('./routes');
 const webhookRoutes = require('./routes/webhooks');
 const publicRoutes = require('./routes/public');
 const quotationLinkRoutes = require('./routes/quotationLinks');
+const purchaseOrderLinkRoutes = require('./routes/purchaseOrderLinks');
 const publicApiRoutes = require('./routes/publicApi');
 const logger = require('./config/logger');
 const path = require('path');
@@ -149,6 +150,8 @@ app.use('/api/v1/webhooks', webhookRoutes);
 app.use('/api/v1/public', publicRoutes);
 // Customers' quotation links (/q/<signed id>), with their own rate limit and strict headers.
 app.use('/q', quotationLinkRoutes);
+// Suppliers' purchase order links (/po/<signed id>, D158): the PDF, with the same limits and headers.
+app.use('/po', purchaseOrderLinkRoutes);
 // The public REST API for the companies' own systems, Zapier and Make (API keys, Phase 10C).
 app.use('/api/public/v1', publicApiRoutes);
 // Agents and viewers never get customers' full numbers (D65).

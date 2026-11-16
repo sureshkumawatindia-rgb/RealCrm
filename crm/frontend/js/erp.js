@@ -1,7 +1,8 @@
 /**
  * erp.js — agreem360 ERP's home (D156; Phase 1 of docs/SUITE_10_PHASES_PLAN.md; docs/ERP.md): the
  * whole company's sales today and this month (GST tax invoices less credit notes, and orders
- * booked), money still to come in by age, stock, the latest invoices (GET /erp/summary), and what
+ * booked), money still to come in by age, money to pay suppliers by how late it is (D158), stock,
+ * the latest invoices (GET /erp/summary), and what
  * comes next in early access. ERP must be on for the company (Settings → Apps) and the member needs
  * its module; otherwise the page says so and how to get it.
  */
@@ -12,16 +13,17 @@
   const plural = (n, key) => t(`${key}.${n === 1 ? "one" : "many"}`, { n: count(n) });
   const day = (iso) => new Date(iso).toLocaleDateString(crmI18n.locale(), { day: "numeric", month: "short" });
   const kpi = (label, value, sub = "", cls = "") => `<div class="stat-card ${cls}"><div class="label">${escapeHtml(label)}</div><div class="value">${escapeHtml(String(value))}</div><div class="report-note">${escapeHtml(sub)}</div></div>`;
-  // What the next checkpoints of Phase 1 bring (1C–1F), in their order (stock came in 1B, D157).
+  // What the next checkpoints of Phase 1 bring (1D–1F), in their order (stock came in 1B, D157;
+  // purchase in 1C, D158).
   const NEXT = [
-    ["purchase", "fa-cart-flatbed"],
     ["sales", "fa-file-invoice"],
     ["accounts", "fa-book"],
     ["manufacturing", "fa-industry"],
   ];
   const BUCKETS = ["0-30", "31-60", "60+"];
+  const PAY_BUCKETS = ["not_due", "1-30", "31-60", "60+"];
 
-  function kpisHtml({ sales, receivables, stock }) {
+  function kpisHtml({ sales, receivables, payables, stock }) {
     const today = sales.billed.today;
     const month = sales.billed.month;
     return `<div class="stat-grid erp-kpis">
@@ -29,6 +31,7 @@
       ${kpi(t("erp.kpi.salesMonth"), rupees(month.netPaise), `${plural(month.invoices, "erp.invoices")} · ${plural(month.creditNotes, "erp.creditNotes")}`, "success")}
       ${kpi(t("erp.kpi.booked"), rupees(sales.booked.month.totalPaise), plural(sales.booked.month.count, "erp.orders"))}
       ${kpi(t("erp.kpi.due"), rupees(receivables.duePaise), plural(receivables.count, "erp.orders"), receivables.duePaise ? "warning" : "")}
+      ${payables ? kpi(t("erp.kpi.toPay"), rupees(payables.duePaise), payables.overduePaise ? t("erp.kpi.toPayLate", { amount: rupees(payables.overduePaise) }) : t("erp.kpi.toPaySub"), payables.overduePaise ? "danger" : "") : ""}
       ${kpi(t("erp.kpi.stockCost"), rupees(stock.valuePaise), stock.tracked ? t("erp.kpi.stockSubLow", { n: count(stock.tracked), low: count(stock.low), out: count(stock.out) }) : t("erp.kpi.stockNone"), stock.low || stock.out ? "warning" : "")}
     </div>
     <p class="report-note erp-note">${escapeHtml(t("erp.salesNoteStock"))}</p>`;
@@ -48,6 +51,24 @@
     return `<div class="panel">
       <div class="panel-head"><h3>${escapeHtml(t("erp.due.title"))}</h3><a href="Orders.html?tab=dues">${escapeHtml(t("erp.due.open"))}</a></div>
       ${receivables.count ? `<ul class="erp-bars">${rows}</ul>` : `<p class="erp-empty">${escapeHtml(t("erp.due.none"))}</p>`}
+    </div>`;
+  }
+
+  // Money to pay suppliers (D158), by how late it is; hidden for a member without the Purchase module.
+  function payablesHtml({ payables }) {
+    if (!payables) return "";
+    const most = Math.max(1, ...PAY_BUCKETS.map((b) => payables.buckets[b].duePaise));
+    const rows = PAY_BUCKETS.map((b) => {
+      const bucket = payables.buckets[b];
+      return `<li class="erp-bar${b === "60+" && bucket.count ? " is-old" : ""}">
+        <span class="erp-bar__label">${escapeHtml(t(`erp.payables.bucket.${b}`))}</span>
+        <span class="erp-bar__track" aria-hidden="true"><span style="width: ${Math.round((bucket.duePaise / most) * 100)}%"></span></span>
+        <span class="erp-bar__value">${escapeHtml(rupees(bucket.duePaise))} <small>${escapeHtml(plural(bucket.count, "erp.payables.bills"))}</small></span>
+      </li>`;
+    }).join("");
+    return `<div class="panel">
+      <div class="panel-head"><h3>${escapeHtml(t("erp.payables.title"))}</h3><a href="erp-bills.html?tab=payables">${escapeHtml(t("erp.payables.open"))}</a></div>
+      ${payables.count ? `<ul class="erp-bars">${rows}</ul>` : `<p class="erp-empty">${escapeHtml(t("erp.payables.none"))}</p>`}
     </div>`;
   }
 
@@ -92,6 +113,7 @@
       ${kpisHtml(data)}
       <div class="erp-grid">
         ${dueHtml(data)}
+        ${payablesHtml(data)}
         ${stockHtml(data)}
         ${invoicesHtml(data)}
         ${nextHtml()}

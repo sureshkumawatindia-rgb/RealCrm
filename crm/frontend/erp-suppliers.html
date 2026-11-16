@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Theme and language before the page is drawn (CP5) -->
+    <script src="js/boot.js"></script>
+    <title>Suppliers | agreem360</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="icon" type="image/png" href="./img/icons/icon-192.png" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/reports.css" />
+    <link rel="stylesheet" href="./css/erp.css" />
+  </head>
+  <body data-app="erp" data-app-name="ERP">
+    <!-- agreem360 ERP → Suppliers (D158; docs/ERP.md section 5, js/erp-suppliers.js): the businesses the company buys from, what is owed to each, their ledger. -->
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="mark"><img src="./img/icons/icon-192.png" alt="logo" /></span><span>agreem360</span>
+        </div>
+        <nav class="nav-group">
+          <a href="erp.html" class="nav-item"><i class="fa-solid fa-gauge"></i> ERP home</a>
+          <a href="erp-stock.html" class="nav-item"><i class="fa-solid fa-boxes-stacked"></i> Stock</a>
+          <a href="erp-moves.html" class="nav-item"><i class="fa-solid fa-list-ol"></i> Stock ledger</a>
+          <a href="erp-godowns.html" class="nav-item"><i class="fa-solid fa-warehouse"></i> Godowns</a>
+          <a href="erp-reports.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Stock reports</a>
+          <a href="erp-suppliers.html" class="nav-item active"><i class="fa-solid fa-truck-field"></i> Suppliers</a>
+          <a href="erp-purchase-orders.html" class="nav-item"><i class="fa-solid fa-file-signature"></i> Purchase orders</a>
+          <a href="erp-grn.html" class="nav-item"><i class="fa-solid fa-dolly"></i> Goods received</a>
+          <a href="erp-bills.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Purchase bills</a>
+          <a href="./Products.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Products</a>
+          <a href="Quotations.html" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Quotations</a>
+          <a href="Orders.html" class="nav-item"><i class="fa-solid fa-truck-fast"></i> Orders</a>
+          <a href="./Settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="sidebar-user">
+            <img id="sidebar-user-avatar" src="" alt="" onerror="this.style.display = 'none'" />
+            <div>
+              <div class="sidebar-user-name" id="sidebar-user-name"></div>
+              <div class="sidebar-user-email" id="sidebar-user-email"></div>
+            </div>
+          </div>
+          <a href="#" class="logout-link" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</a>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <button id="menu-toggle" class="icon-btn" style="display: none" type="button" aria-label="Open navigation" data-i18n-aria-label="leads.open-navigation"><i class="fa-solid fa-bars"></i></button>
+            <h2 data-i18n="nav.erpSuppliers">Suppliers</h2>
+          </div>
+        </header>
+
+        <div class="page">
+          <div class="erp-toolbar">
+            <div class="erp-filters">
+              <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="supQ" placeholder="Search name, phone, GSTIN or city" data-i18n-placeholder="erp.sup.search" aria-label="Search name, phone, GSTIN or city" data-i18n-aria-label="erp.sup.search" /></div>
+              <select class="filter" id="supStatus" aria-label="Show" data-i18n-aria-label="deliv.show">
+                <option value="active" data-i18n="erp.sup.f.active">Suppliers</option>
+                <option value="due" data-i18n="erp.sup.f.due">Money to pay</option>
+                <option value="archived" data-i18n="erp.sup.f.archived">Archived</option>
+                <option value="all" data-i18n="erp.sup.f.all">All</option>
+              </select>
+            </div>
+            <div class="erp-toolbar__right">
+              <button class="btn btn-primary" id="supAdd" type="button"><i class="fa-solid fa-plus"></i> <span data-i18n="erp.sup.add">Add a supplier</span></button>
+            </div>
+          </div>
+          <div class="stat-grid erp-kpis" id="supKpis"></div>
+          <div class="panel">
+            <div class="report-table erp-click-table" id="supTable"><p class="erp-empty"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="bulkbar.loading">Loading…</span></p></div>
+            <div class="data-actions erp-more"><button data-i18n="list.more" class="btn btn-outline" id="supMore" type="button" hidden>Show more</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="supModal">
+      <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="supFormTitle">
+        <form id="supForm" novalidate>
+          <div class="modal-head"><h3 id="supFormTitle" data-i18n="erp.sup.add">Add a supplier</h3><button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button></div>
+          <div class="modal-body">
+            <div class="field ee-product" id="supFromField">
+              <label for="supFrom" data-i18n="erp.sup.from">Fill from a CRM contact (if you have one)</label>
+              <input id="supFrom" type="search" autocomplete="off" placeholder="Search your contacts" data-i18n-placeholder="erp.sup.fromPh" />
+              <ul class="ee-suggest" id="supFromList" role="listbox" hidden></ul>
+              <small class="settings-hint" id="supFromHint" hidden></small>
+            </div>
+            <div class="field"><label for="supName" data-i18n="erp.sup.name">Business name</label><input id="supName" type="text" maxlength="120" required /></div>
+            <div class="field-row">
+              <div class="field"><label for="supPerson" data-i18n="erp.sup.person">Contact person</label><input id="supPerson" type="text" maxlength="80" /></div>
+              <div class="field"><label for="supPhone" data-i18n="erp.sup.phone">Mobile (WhatsApp)</label><input id="supPhone" type="tel" maxlength="20" inputmode="tel" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="supGstin" data-i18n="erp.sup.gstin">GSTIN</label><input id="supGstin" type="text" maxlength="15" autocomplete="off" spellcheck="false" /></div>
+              <div class="field"><label for="supState" data-i18n="erp.sup.state">State</label><select id="supState"></select></div>
+            </div>
+            <div class="field"><label for="supEmail" data-i18n="erp.sup.email">Email</label><input id="supEmail" type="email" maxlength="200" /></div>
+            <div class="field"><label for="supAddress" data-i18n="erp.sup.address">Address</label><textarea id="supAddress" rows="2" maxlength="400"></textarea></div>
+            <div class="field-row">
+              <div class="field"><label for="supCity" data-i18n="erp.sup.city">City</label><input id="supCity" type="text" maxlength="80" /></div>
+              <div class="field"><label for="supPin" data-i18n="erp.sup.pin">PIN code</label><input id="supPin" type="text" maxlength="6" inputmode="numeric" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="supCredit" data-i18n="erp.sup.creditDays">Credit days (a bill is due after)</label><input id="supCredit" type="number" min="0" max="365" step="1" inputmode="numeric" /></div>
+              <div class="field"><label for="supOpening" data-i18n="erp.sup.opening">Opening balance (₹)</label>
+                <div class="buy-pair"><input id="supOpening" type="number" min="0" step="0.01" inputmode="decimal" />
+                  <select id="supOpeningSide" aria-label="Opening balance" data-i18n-aria-label="erp.sup.opening"><option value="owe" data-i18n="erp.sup.openingOwe">We owe them</option><option value="ahead" data-i18n="erp.sup.openingAhead">We paid ahead</option></select>
+                </div>
+              </div>
+            </div>
+            <details class="buy-more">
+              <summary data-i18n="erp.sup.bank">Bank and UPI (to pay them)</summary>
+              <div class="field-row">
+                <div class="field"><label for="supAccName" data-i18n="erp.sup.accName">Account name</label><input id="supAccName" type="text" maxlength="120" /></div>
+                <div class="field"><label for="supAccNo" data-i18n="erp.sup.accNo">Account number</label><input id="supAccNo" type="text" maxlength="20" inputmode="numeric" /></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="supIfsc" data-i18n="erp.sup.ifsc">IFSC</label><input id="supIfsc" type="text" maxlength="11" autocomplete="off" /></div>
+                <div class="field"><label for="supUpi" data-i18n="erp.sup.upi">UPI ID</label><input id="supUpi" type="text" maxlength="100" autocomplete="off" /></div>
+              </div>
+            </details>
+            <div class="field"><label for="supNotes" data-i18n="erp.sup.notes">Note</label><textarea id="supNotes" rows="2" maxlength="1000"></textarea></div>
+            <p class="form-error" id="supError" role="alert" hidden></p>
+          </div>
+          <div class="modal-foot">
+            <button data-i18n="common.cancel" class="btn btn-outline" type="button" data-close>Cancel</button>
+            <button data-i18n="common.save" class="btn btn-primary" type="submit" id="supSave">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="supWin">
+      <div class="modal modal--doc" role="dialog" aria-modal="true" aria-labelledby="supWinTitle">
+        <div class="modal-head">
+          <div><h3 id="supWinTitle"></h3><p class="modal-subtitle erp-item-facts" id="supWinFacts"></p></div>
+          <button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" id="supWinBody"></div>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/erp-entry.js"></script>
+    <script src="js/erp-doc.js"></script>
+    <script src="js/erp-suppliers.js"></script>
+  </body>
+</html>

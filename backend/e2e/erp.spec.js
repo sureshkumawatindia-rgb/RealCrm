@@ -75,10 +75,10 @@ test.describe.serial('agreem360 apps and the ERP', () => {
     await expect(page).toHaveURL(/erp\.html$/);
     await expect(page.locator('.sidebar-brand small')).toHaveText('agreem360 ERP');
     await expect(page.locator('#erpEarly')).toBeVisible();
-    await expect(page.locator('#erpBody .stat-card')).toHaveCount(5);
+    await expect(page.locator('#erpBody .stat-card')).toHaveCount(6); // with money to pay (D158)
     await expect(page.locator('.erp-list').first()).toContainText('Dye red');
     await expect(page.locator('#erpBody')).toContainText('Out of stock');
-    await expect(page.locator('.erp-next__list li')).toHaveCount(4); // purchase, sales, accounts, manufacturing (stock came in D157)
+    await expect(page.locator('.erp-next__list li')).toHaveCount(3); // sales, accounts, manufacturing (stock came in D157, purchase in D158)
     // In the ERP the grid marks the ERP as the app this page belongs to.
     await page.locator('#crmAppsBtn').click();
     await expect(page.locator('#crmAppsPanel .crm-apps__tile.is-here')).toContainText('ERP');

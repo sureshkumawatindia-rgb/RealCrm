@@ -63,8 +63,8 @@ function page(title, body) {
 </html>`;
 }
 
-function notFoundPage() {
-  return page('Not found', '<div class="card"><h1>This link does not work</h1><p class="muted">The quotation may have been withdrawn. Please ask the sender for a new link.</p></div>');
+function notFoundPage(reason = 'The quotation may have been withdrawn.') {
+  return page('Not found', `<div class="card"><h1>This link does not work</h1><p class="muted">${reason} Please ask the sender for a new link.</p></div>`);
 }
 
 // The logo as a data: URL, so it shows wherever the page is opened (no other address involved).

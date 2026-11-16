@@ -641,3 +641,301 @@ tr.is-undone td,
     flex-wrap: wrap;
   }
 }
+
+/* ===== ERP purchase (D158; js/erp-doc.js, erp-suppliers.js, erp-purchase-orders.js, erp-grn.js,
+   erp-bills.js) ===== */
+.modal--doc {
+  max-width: 980px;
+}
+.erp-click-table tbody tr {
+  cursor: pointer;
+}
+.erp-click-table tbody tr:hover {
+  background: var(--brand-light);
+}
+.erp-click-table tbody tr:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+.buy-lines {
+  margin: 4px 0 8px;
+}
+.buy-lines table {
+  width: 100%;
+}
+.buy-lines th,
+.buy-lines td {
+  vertical-align: middle;
+}
+.buy-lines input,
+.buy-lines select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.buy-lines td.num input {
+  text-align: right;
+}
+.buy-lines td.num {
+  width: 92px;
+}
+.buy-lines td.buy-hsn {
+  width: 86px;
+}
+.buy-lines td.buy-amount {
+  width: 110px;
+  font-weight: 600;
+}
+.buy-lines td.buy-remove {
+  width: 40px;
+}
+.buy-unit {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.buy-line__extra td {
+  padding-top: 0;
+}
+.buy-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.buy-extra label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.buy-extra input {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.buy-extra__serials {
+  flex: 1 1 100%;
+}
+.buy-lines__none {
+  padding: 10px 0;
+}
+.buy-lines__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 6px 0 12px;
+}
+.buy-pick {
+  flex: 1 1 280px;
+  min-width: 0;
+  margin: 0;
+}
+.buy-pick input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+}
+.buy-totals {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 16px auto;
+  max-width: 320px;
+  font-size: 13px;
+}
+.buy-totals__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-muted);
+}
+.buy-totals__row b {
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.buy-totals__row.is-total {
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14.5px;
+}
+.buy-totals__row.is-total b {
+  font-weight: 700;
+}
+.buy-totals--window {
+  margin-top: 10px;
+}
+.buy-pair {
+  display: flex;
+  gap: 8px;
+}
+.buy-pair input {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.buy-pair select {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.buy-more {
+  margin: 0 0 14px;
+}
+.buy-more summary {
+  cursor: pointer;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand);
+}
+.buy-check {
+  display: flex;
+  margin: 0 0 10px;
+}
+.buy-checks {
+  display: grid;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.buy-checks .buy-check {
+  margin: 0;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.buy-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.buy-mini {
+  margin: 8px 0 4px;
+}
+.buy-list li {
+  gap: 10px;
+}
+.buy-list .erp-list__right {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.buy-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 160px) minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 13px;
+}
+.buy-facts dt {
+  color: var(--text-muted);
+}
+.buy-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.buy-text {
+  margin: 0;
+  white-space: pre-line;
+  font-size: 13px;
+}
+.buy-fill {
+  margin: 0 0 8px;
+}
+.buy-details {
+  margin: 8px 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+}
+small.is-out,
+.buy-lines .is-out {
+  color: var(--danger-text, #c42b21);
+}
+@media (max-width: 640px) {
+  .buy-lines table,
+  .buy-lines tbody,
+  .buy-lines tr,
+  .buy-lines td {
+    display: block;
+    width: auto;
+  }
+  .buy-lines thead {
+    display: none;
+  }
+  .buy-lines tr.buy-line {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .buy-lines tr.buy-line td {
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .buy-lines td.num {
+    width: auto;
+  }
+  .buy-lines td.num input {
+    text-align: left;
+  }
+  .buy-lines td.buy-item {
+    grid-column: 1 / -1;
+    padding-right: 40px;
+  }
+  .buy-lines td.buy-hsn,
+  .buy-lines td.buy-amount {
+    width: auto;
+  }
+  .buy-lines td.buy-remove {
+    position: absolute;
+    top: 6px;
+    right: 0;
+    width: auto;
+  }
+  .buy-lines td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .buy-lines tr.buy-line__extra td {
+    padding: 0 0 10px;
+  }
+  .buy-totals {
+    max-width: none;
+  }
+  .buy-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .buy-facts dd {
+    margin-bottom: 8px;
+  }
+  .buy-pair {
+    flex-wrap: wrap;
+  }
+  .buy-pair select {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}
