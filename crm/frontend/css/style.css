@@ -1474,6 +1474,19 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 0 28px;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+/* Once the page scrolls (D161): the top bar stays on top and floats with a soft shadow, the same
+   smooth move as the home page's bars. js/app.js sets is-scrolled; the height stays the same, so
+   nothing that sits under it moves. */
+.topbar.is-scrolled {
+  border-bottom-color: var(--border);
+  box-shadow: 0 6px 20px rgba(20, 20, 30, 0.08);
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar {
+    transition: none;
+  }
 }
 .topbar h2 {
   font-size: 18px;

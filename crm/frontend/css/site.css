@@ -197,17 +197,24 @@ h3 {
   -webkit-backdrop-filter: saturate(180%) blur(14px);
   backdrop-filter: saturate(180%) blur(14px);
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
 }
+/* Once the page scrolls (D161): the bar stays on top, slims down a little and floats with a
+   shadow, the same move as the product pages' header. js/site.js sets is-scrolled. */
 .s-header.is-scrolled {
+  background: rgba(255, 255, 255, 0.94);
   border-bottom-color: var(--border);
-  box-shadow: 0 4px 18px rgba(20, 20, 30, 0.05);
+  box-shadow: 0 6px 24px rgba(20, 20, 30, 0.08);
 }
 .s-header-row {
   display: flex;
   align-items: center;
   gap: 20px;
   min-height: 68px;
+  transition: min-height 0.35s var(--ease);
+}
+.s-header.is-scrolled .s-header-row {
+  min-height: 58px;
 }
 .s-brand {
   display: inline-flex;
@@ -226,6 +233,11 @@ h3 {
   border-radius: 10px;
   background: #fff;
   box-shadow: 0 1px 4px rgba(20, 20, 30, 0.12);
+  transition: width 0.35s var(--ease), height 0.35s var(--ease);
+}
+.s-header.is-scrolled .s-brand img {
+  width: 30px;
+  height: 30px;
 }
 .s-nav {
   display: flex;
@@ -1378,7 +1390,10 @@ html.js [data-reveal].is-in {
   }
   .s-btn,
   .s-product,
-  .s-industries a {
+  .s-industries a,
+  .s-header,
+  .s-header-row,
+  .s-brand img {
     transition: none;
   }
 }

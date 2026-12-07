@@ -67,6 +67,7 @@
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.5 12 4.5l8.5 7" /><path d="M6 9.5V20h12V9.5" /><path d="M10 20v-5.5h4V20" /></symbol>
       <symbol id="i-caret" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5" /></symbol>
       <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11" /><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" /></symbol>
       <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z" /><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" /></symbol>
@@ -79,9 +80,12 @@
         <a class="lp-brand" href="agreem360.html"><img src="img/icons/icon-192.png" alt="" width="32" height="32" /> <span translate="no">agreem360</span></a>
         <!-- The products (D148): CRM, ERP, Marketing Automation and HRM / HRIS always, then one more
              place for the product last chosen from Other (SCM at first); the one it replaces goes
-             back into Other. Drawn by js/landing.js from the list under Products. -->
+             back into Other. Drawn by js/landing.js from the list under Products, after Home (D161):
+             the agreem360 home page, the mother website. -->
         <nav class="lp-bar" id="productBar" aria-label="agreem360 products" data-i18n-aria-label="lp.bar.label">
-          <ul id="barList"></ul>
+          <ul id="barList">
+            <li><a class="lp-home" href="agreem360.html"><svg class="lp-ico" aria-hidden="true"><use href="#i-home" /></svg><span data-i18n="lp.bar.home">Home</span></a></li>
+          </ul>
           <details class="lp-dd" id="otherMenu">
             <summary><span data-i18n="lp.bar.other">Other</span> <svg class="lp-ico lp-caret" aria-hidden="true"><use href="#i-caret" /></svg></summary>
             <div class="lp-dd-panel lp-dd-products lp-dd-right"><ul id="otherList"></ul></div>
@@ -95,6 +99,7 @@
         <details class="lp-menu" id="menu">
           <summary aria-label="Menu" data-i18n-aria-label="lp.nav.menu"><svg class="lp-ico"><use href="#i-menu" /></svg></summary>
           <nav aria-label="Home page menu" data-i18n-aria-label="lp.home-page-menu">
+            <a class="lp-menu-home" href="agreem360.html"><svg class="lp-ico" aria-hidden="true"><use href="#i-home" /></svg> <span data-i18n="lp.bar.home">Home</span></a>
             <!-- The header's lists, copied in by js/landing.js -->
             <details class="lp-menu-group"><summary data-i18n="lp.nav.products">Products</summary><div data-copy-of="productList"></div></details>
             <details class="lp-menu-group"><summary data-i18n="lp.sub.forBusiness">For your business</summary><div data-copy-of="typeLists"></div></details>

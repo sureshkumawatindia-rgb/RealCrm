@@ -125,8 +125,14 @@
     list.removeAttribute("class");
     box.replaceWith(list);
   });
+  // The header slims down and floats once the page scrolls (D161): on after 24px, off only back
+  // at the top, so its own change of height cannot make it flicker.
   const header = $("header");
-  const markScrolled = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+  const markScrolled = () => {
+    const y = window.scrollY;
+    if (y > 24) header.classList.add("is-scrolled");
+    else if (y < 4) header.classList.remove("is-scrolled");
+  };
   window.addEventListener("scroll", markScrolled, { passive: true });
   markScrolled();
   const menus = [...document.querySelectorAll(".s-dd, .s-menu")];

@@ -31,7 +31,7 @@
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 124px; /* the sticky header and the box under it (D148) */
+  scroll-padding-top: 108px; /* the sticky header and the box under it, compact once scrolled (D148, D161) */
 }
 body {
   margin: 0;
@@ -188,17 +188,24 @@ html.i18n-pending body {
   -webkit-backdrop-filter: saturate(180%) blur(14px);
   backdrop-filter: saturate(180%) blur(14px);
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
 }
+/* Once the page scrolls (D161): both bars stay on top, slim down a little and float with a
+   shadow, all in one smooth move. js/landing.js sets is-scrolled. */
 .lp-header.is-scrolled {
+  background: rgba(255, 255, 255, 0.94);
   border-bottom-color: var(--border);
-  box-shadow: 0 4px 18px rgba(20, 20, 30, 0.05);
+  box-shadow: 0 6px 24px rgba(20, 20, 30, 0.08);
 }
 .lp-header-row {
   display: flex;
   align-items: center;
   gap: 24px;
   min-height: 64px;
+  transition: min-height 0.35s var(--ease);
+}
+.lp-header.is-scrolled .lp-header-row {
+  min-height: 56px;
 }
 .lp-brand {
   display: inline-flex;
@@ -216,6 +223,11 @@ html.i18n-pending body {
   border-radius: 9px;
   background: #fff;
   box-shadow: 0 1px 4px rgba(20, 20, 30, 0.12);
+  transition: width 0.35s var(--ease), height 0.35s var(--ease);
+}
+.lp-header.is-scrolled .lp-brand img {
+  width: 28px;
+  height: 28px;
 }
 /* The products (D148): CRM, ERP, Marketing Automation, HRM / HRIS, the one chosen last, Other */
 .lp-bar {
@@ -263,6 +275,14 @@ html.i18n-pending body {
   background: var(--brand-tonal);
   color: var(--ink-navy);
 }
+/* Home (D161): first in the bar, back to the agreem360 home page (the mother website) */
+.lp-bar > ul a.lp-home {
+  gap: 6px;
+}
+.lp-bar > ul a.lp-home .lp-ico {
+  width: 17px;
+  height: 17px;
+}
 /* The box under the bar: the open product's own menu */
 .lp-subbar {
   border-top: 1px solid var(--border-soft);
@@ -272,6 +292,10 @@ html.i18n-pending body {
   align-items: center;
   gap: 4px;
   min-height: 48px;
+  transition: min-height 0.35s var(--ease);
+}
+.lp-header.is-scrolled .lp-subbar-row {
+  min-height: 42px;
 }
 .lp-subbar-row > a,
 .lp-subbar-row > .lp-dd > summary {
@@ -372,6 +396,16 @@ html.i18n-pending body {
 }
 .lp-menu nav a:hover {
   background: var(--brand-light);
+}
+/* Home (D161) heads the phone menu too */
+.lp-menu nav a.lp-menu-home {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lp-menu-home .lp-ico {
+  width: 18px;
+  height: 18px;
 }
 
 /* --- hero --- */
@@ -1153,6 +1187,18 @@ html.i18n-pending body {
 }
 
 /* --- smaller screens --- */
+/* A small laptop: Home (D161) keeps only its icon, so the products still fit; the word stays for
+   screen readers */
+@media (max-width: 1140px) {
+  .lp-bar > ul a.lp-home span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 /* A laptop: the bar is tighter and "Log in" moves into the menu (D148) */
 @media (max-width: 1100px) {
   .lp-bar > ul a,
@@ -1174,6 +1220,13 @@ html.i18n-pending body {
     max-height: calc(100vh - 88px);
     max-height: calc(100dvh - 88px);
     overflow-y: auto;
+  }
+}
+/* The products no longer fit beside the buttons (Other ran into हिंदी): they are in the menu,
+   which Home heads (D161) */
+@media (max-width: 1000px) {
+  .lp-bar {
+    display: none;
   }
 }
 @media (max-width: 980px) {
@@ -1277,6 +1330,9 @@ html.i18n-pending body {
   }
   .lp-btn,
   .lp-header,
+  .lp-header-row,
+  .lp-subbar-row,
+  .lp-brand img,
   .lp-faq-list summary .lp-ico {
     transition: none;
   }

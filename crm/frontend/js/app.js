@@ -3243,6 +3243,18 @@ function initTableCards() {
 }
 
 // ---------------------------------------------------------------
+// The top bar stays on top and floats with a soft shadow once the page scrolls (D161, style.css
+// .topbar.is-scrolled), like the home page's bars.
+// ---------------------------------------------------------------
+function watchTopbarScroll() {
+  const topbar = document.querySelector(".main > .topbar, .topbar");
+  if (!topbar) return;
+  const mark = () => topbar.classList.toggle("is-scrolled", window.scrollY > 4);
+  window.addEventListener("scroll", mark, { passive: true });
+  mark();
+}
+
+// ---------------------------------------------------------------
 // Tab bars and stage chips scroll sideways when there is no room (style.css); the side with more
 // tabs fades (data-scroll: left | right | both), so it is clear there is more to swipe to.
 // ---------------------------------------------------------------
@@ -3873,6 +3885,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initTableCards();
   });
   watchTabBars();
+  watchTopbarScroll();
 
   // Company profile modal (trigger sits next to the logout button)
   const companyTrigger = document.getElementById("company-info-trigger");

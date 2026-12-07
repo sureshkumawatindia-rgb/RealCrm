@@ -404,9 +404,15 @@
     }
   }
 
-  // The header gets a line once the page scrolls; the phone menu closes after a choice.
+  // The header slims down and floats once the page scrolls (D161); the phone menu closes after a
+  // choice. On after 24px, off only back at the top: the header's own change of height moves the
+  // page a little, and one line would make it flicker on and off there.
   const header = $("header");
-  const markScrolled = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+  const markScrolled = () => {
+    const y = window.scrollY;
+    if (y > 24) header.classList.add("is-scrolled");
+    else if (y < 4) header.classList.remove("is-scrolled");
+  };
   window.addEventListener("scroll", markScrolled, { passive: true });
   markScrolled();
   const menu = $("menu");
