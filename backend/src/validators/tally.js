@@ -11,5 +11,5 @@ module.exports = {
     splitByRate: Joi.boolean(),
   }).min(1),
   range: Joi.object({ from: day, to: day }),
-  export: Joi.object({ from: day.required(), to: day.required(), part: Joi.string().valid('ledgers', 'vouchers').required() }),
+  export: Joi.object({ from: day.required(), to: day.required(), part: Joi.string().valid('ledgers', 'vouchers', 'books-ledgers', 'books-vouchers').required() }),
 };

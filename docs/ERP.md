@@ -9,8 +9,8 @@ checkpoint; what is built is marked with its decision number.
 | 1B | Inventory: godowns, the stock ledger, batches and serials, reorder alerts | **Built** (D157, 2026-11-15) |
 | 1C | Purchase: suppliers, purchase orders, goods received, purchase bills | **Built** (D158, 2026-11-16) |
 | 1D | Sales in the ERP: delivery challans, returns, price lists, counter bill | **Built** (D159, 2026-11-16) |
-| 1E | Accounts: double entry, books, P&L, balance sheet, GST summaries, Tally | Next |
-| 1F | Manufacturing: bills of materials and production | — |
+| 1E | Accounts: double entry, books, P&L, balance sheet, GST summaries, Tally | **Built** (D160, 2026-12-07) |
+| 1F | Manufacturing: bills of materials and production | Next |
 | 1G | Ship: Hindi, phones, help, sample data, browser tests, website page, prices | — |
 
 ## 1. The agreem360 apps (D156)
@@ -305,7 +305,98 @@ An order's line in another unit of its product takes its stock in the product's 
 challans with PDF, returns); routes under `/api/v1/erp/price-lists`, `/sales/…`, `/counter`,
 `/challans`, `/returns`, `/invoices/:id/pdf` (`routes/erp.js`, `validators/sales.js`).
 
-## 7. Tests
+## 7. Accounts (D160)
+
+The books in double entry, in Tally's groups (so a CA reads them at once). Every document posts its
+own voucher; what has no document is entered by hand. The pages need the **ERP accounts** module
+(`books`): view; create (vouchers, expenses, a bank statement); edit (ledgers, matching);
+**delete** = cancel a voucher entered by hand. The ERP menu has a fourth group, Accounts.
+
+### 7.1 Ledgers and groups (`erp-ledgers.html`)
+The 25 groups of Tally's chart (Capital Account, Loans, Current Liabilities with Duties & Taxes and
+Sundry Creditors, Fixed Assets, Current Assets with Bank Accounts, Cash-in-Hand and Sundry Debtors,
+Sales and Purchase Accounts, Direct and Indirect Incomes and Expenses …; `constants/accountGroups.js`).
+The company's own ledgers are made once and stay in their group (Cash, Bank, Sales, Sales Returns,
+Purchase, Purchase Returns, Output and Input CGST / SGST / IGST, GST payable on reverse charge, Round
+Off, Walk-in Customers, Capital — named as in the company's Tally settings where it set them), with
+everyday expense and income ledgers to start (Rent, Salaries, Electricity, Bank Charges, Interest
+Received …). A customer (CRM contact) and a supplier get their own ledger in Sundry Debtors / Sundry
+Creditors when a document first needs it. New ledgers in any group, with an opening balance (Dr or
+Cr; a supplier's comes from the supplier, D158), a GSTIN, a bank's details; archived, a ledger stays
+in old vouchers. A ledger's window is its statement for a period with the running balance (each
+line opens its voucher) and a spreadsheet; **Cash book** and **Bank book** open the cash and bank
+ledgers.
+
+### 7.2 The day book (`erp-vouchers.html`)
+Every voucher of a period: Sales, Credit note, Receipt, Purchase, Debit note, Payment (from the
+documents: tax invoices, credit notes, payment receipts, purchase bills, debit notes, payments to
+suppliers — kept in step with them whenever the books open, `syncBooks`), and Payment, Receipt,
+Contra and Journal entered by hand (numbered PV/RV/CV/JV per financial year, `PV/26-27/0001`). A
+voucher's window shows its lines, who entered it, the document it came from (with a link); a
+document's voucher changes and goes with its document only. **New voucher**: the ledgers typed and
+picked, Dr or Cr, the amounts (with two lines the other follows); it saves only balanced — a payment
+or receipt goes through cash or a bank, a contra only between them. **Add an expense**: the expense
+ledger, paid from (cash, a bank, or owed), the amount before GST and the rate on its bill (CGST +
+SGST, or IGST from another state): the input GST goes to the Input ledgers for GSTR-3B.
+
+### 7.3 Financial statements (`erp-statements.html`)
+**Trial balance** as on a day: every group with its ledgers, debits and credits — they agree; opening
+balances that do not agree show their difference on a line of its own (as Tally). **Profit & loss**
+for a period: the trading account (sales, direct incomes, closing stock, opening stock, stock brought
+in, purchases, direct expenses → gross profit), then indirect incomes and expenses → net profit.
+Stock is valued from the stock ledger at its cost (D157), goods out on delivery challans included;
+stock entered without a purchase (opening, counts, new costs) is brought in by the owner — like a
+purchase here and capital on the balance sheet. **Balance sheet** as on a day: liabilities (capital
+with the profit, loans, current liabilities) and assets (fixed, current with the closing stock) — the
+two sides agree. Each prints (company name and title) and downloads as a spreadsheet.
+
+### 7.4 Outstanding (`erp-outstanding.html`)
+What customers owe and what is owed to suppliers as on a day, bill by bill: money received or paid
+settles the bill it names, else the oldest first; what is left over is an advance. By age 0–30,
+31–60, 61–90 and over 90 days from the bill's date; a party's window lists its bills and opens its
+ledger; a spreadsheet.
+
+### 7.5 GST returns (`erp-gst.html`)
+For a month, from the tax invoices, credit notes, purchase bills, debit notes and expenses.
+**GSTR-1**: B2B (4A), B2C large (5: another state, over ₹1 lakh an invoice), B2C small (7: by state
+and rate), credit notes registered (9B) and unregistered (9B), exports (6A), the HSN summary (12) —
+each table a spreadsheet in the portal's columns (`GET /erp/books/gstr1.csv?table=`). **GSTR-3B**:
+3.1 outward supplies (taxable, zero-rated, inward on reverse charge), 4 eligible ITC (reverse charge
+and all other), 6 tax to pay after ITC set off as the law says (IGST first, then CGST and SGST),
+what carries forward, and reverse charge paid in cash. **ITC register**: the month's purchase bills,
+debit notes and expenses with their input tax (bills without ITC and reverse charge marked); a
+spreadsheet to match with GSTR-2B.
+
+### 7.6 Bank reconciliation (`erp-bank.html`)
+Pick a bank ledger and bring in its statement: the bank's CSV from net banking is read in the
+browser — the header row and its columns found by their names (date, narration, reference,
+withdrawal / deposit or one amount column with Dr / Cr, balance; dates day first or month first),
+checked and previewed — and sent as lines (`POST /erp/books/bank/:id/statement`, at most 5,000 at a
+time; lines brought in before are skipped). Each line is matched with the bank's entry in the books
+of the same amount on the same side, up to a week apart. An open line's window: match it by hand to
+an entry of the same amount, **make a voucher** of what only the bank knew (charges, interest: a
+payment or receipt on this bank, matched at once), or leave it out; a matched line can be unmatched.
+The reconciliation: four figures — balance as per books, deposits not cleared, cheques not
+presented, the balance as per bank — and under them the statement's last balance, which agrees with
+the books or differs (a line still to match).
+
+### 7.7 Tally
+With ERP on, Settings → Billing → Tally has a third part: ERP's own books — purchase bills, debit
+notes, payments, journals, contras and receipts entered by hand (sales, credit notes and receipts
+of documents are the parts above) — and their ledgers in Tally's groups (a supplier with its GSTIN
+and state, a GST ledger with its duty head, opening balances): `part=books-ledgers` then
+`part=books-vouchers`.
+
+### 7.8 The server
+`models/AccountLedger.js`, `Voucher.js` (lines of debits and credits that balance; `source` the
+document, unique per document), `BankStatementLine.js`, `BooksState.js` (what was synced);
+`DeliveryChallan.invoicedAt` / `invoicedCostPaise` for stock on challans. `services/booksService.js`
+(ledgers, posting and syncing documents, vouchers, expenses), `booksReportsService.js` (trial
+balance, profit & loss, balance sheet, outstanding), `gstReturnsService.js` (GSTR-1 with its CSVs,
+GSTR-3B, the ITC register), `bankRecService.js`; `tallyService.js` (the books parts); routes under
+`/api/v1/erp/books/…` (`routes/erp.js`, `validators/books.js`).
+
+## 8. Tests
 
 `backend/src/tests/suite.test.js` (the list, a company's apps, early access, the module, the
 home numbers, nothing from another company), `inventory.test.js` (the ledger, the average, units,
@@ -318,7 +409,12 @@ payables by age, reverse charge, cancelling, the register, the module, another c
 To pay, the bill form on a phone), `sales.test.js` (price lists, the counter bill with change, rates with
 GST, never below zero, challans out / back / invoiced / cancelled / reopened, serials back as they went,
 returns with the credit note and the stock, the module, another company), `e2e/erp-sales.spec.js` (price
-lists, two counter bills, a challan, a return, the quotation editor, a phone), `e2e/erp-stock.spec.js` (Stock, an entry, godowns, the
+lists, two counter bills, a challan, a return, the quotation editor, a phone), `books.test.js` (the
+documents posting themselves, expenses / receipts / contras / journals and their rules, statements, the
+trial balance, profit & loss with stock and a balance sheet that balances, outstanding by bill and age,
+GSTR-1 / GSTR-3B / ITC, bank reconciliation, cancelling, opening differences, Tally, the module, another
+company), `e2e/erp-books.spec.js` (the day book, a receipt and an expense, ledgers and a bank book, the
+statements, outstanding, GST returns, a bank statement from a CSV, Tally, a phone), `e2e/erp-stock.spec.js` (Stock, an entry, godowns, the
 ledger with undo and its spreadsheet, reports, labels, a phone), `backend/e2e/erp.spec.js` (the grid, early access
 from the platform, Settings → Apps, the ERP's home on a computer and a phone), the Hindi page
 check (`e2e/texts.spec.js`: the ERP's pages and the Apps tab).

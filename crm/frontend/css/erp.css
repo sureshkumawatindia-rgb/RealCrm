@@ -1145,3 +1145,220 @@ small.is-out,
     flex: 1 1 100%;
   }
 }
+
+/* ===== ERP accounts (D160; js/erp-books.js, erp-vouchers.js, erp-ledgers.js, erp-statements.js,
+   erp-outstanding.js, erp-gst.js, erp-bank.js) ===== */
+/* A hint above or under a form or table */
+.bk-hint {
+  margin: 0 0 12px;
+  max-width: 720px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.bk-hint--flush {
+  margin: 0;
+}
+/* Day book */
+.bk-narration {
+  max-width: 320px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+/* A voucher's lines (the form): ledger, Dr or Cr, amount */
+.bk-lines td.bk-side {
+  width: 150px;
+}
+.bk-lines td.num {
+  width: 150px;
+}
+.bk-lines__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0 0 14px;
+}
+.bk-balance {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--success-text);
+}
+.bk-balance.is-off {
+  color: var(--danger-text);
+}
+/* Statements: a group's row, its ledgers under it, the totals */
+.bk-lines-view {
+  margin-bottom: 12px;
+}
+.bk-statement td,
+.bk-lines-view td {
+  vertical-align: top;
+}
+.bk-group-row td {
+  font-weight: 600;
+  color: var(--text);
+}
+.bk-sub td:first-child {
+  padding-left: 28px;
+}
+.bk-sub td {
+  font-size: 13px;
+}
+.bk-head-row td {
+  padding-top: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.main table.m-cards tr.bk-head-row td {
+  text-align: left;
+}
+.bk-total td {
+  padding: 13px 20px;
+  font-weight: 700;
+  border-top: 2px solid var(--border-strong);
+}
+.bk-result td {
+  font-weight: 700;
+  border-top: 1px solid var(--border-strong);
+}
+.bk-result.is-good td {
+  color: var(--success-text);
+}
+.bk-result.is-bad td {
+  color: var(--danger-text);
+}
+.bk-agree {
+  font-weight: 600;
+  color: var(--success-text);
+}
+.bk-agree.is-off {
+  color: var(--danger-text);
+}
+.bk-statement table[data-keep-table] {
+  min-width: 0;
+}
+.bk-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.bk-sheet__side {
+  min-width: 0;
+}
+.bk-print-title {
+  display: none;
+}
+/* Ledgers: the statement's period, a bank's details */
+.bk-period {
+  margin: 0 0 10px;
+}
+.bk-bank {
+  min-width: 0;
+  margin: 4px 0 12px;
+  padding: 10px 12px 0;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+}
+.bk-bank legend {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+/* Outstanding: money by age */
+.bk-ages {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+}
+/* GST returns */
+.bk-gst-table {
+  margin: 0 0 18px;
+}
+.bk-gst-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.bk-gst-head > * {
+  min-width: 0;
+}
+.bk-gst-head small {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.bk-gst-table td {
+  white-space: nowrap;
+}
+/* Bank reconciliation: a balance's Dr/Cr small, so the figure stays on one line */
+.stat-card .value .bk-side-tag {
+  margin-left: 2px;
+  font-size: 0.55em;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+/* The statement's last balance differs from the books (a line not matched yet) */
+.bk-agree.is-warn {
+  color: var(--warning-text);
+}
+/* Bank reconciliation: the statement's panel and the books' panel, one under the other */
+.bk-panel + .bk-panel {
+  margin-top: 16px;
+}
+/* Bank reconciliation: leave a line out */
+.bk-ignore {
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-soft);
+}
+@media print {
+  .bk-noprint,
+  .bk-fs .erp-kpis {
+    display: none !important;
+  }
+  .bk-print-title {
+    display: block;
+    margin: 0 0 10px;
+    font-size: 16px;
+  }
+  .bk-fs {
+    border: 0;
+    box-shadow: none;
+  }
+  .bk-statement {
+    overflow: visible;
+  }
+  .bk-statement a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+@media (max-width: 900px) {
+  .bk-sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .bk-narration {
+    max-width: none;
+  }
+  .bk-sub td:first-child {
+    padding-left: 14px;
+  }
+  .bk-lines td.bk-side,
+  .bk-lines td.num {
+    width: auto;
+  }
+  .bk-lines td.num {
+    grid-column: span 2;
+  }
+  .bk-lines__foot > .btn {
+    flex: 1 1 auto;
+  }
+}

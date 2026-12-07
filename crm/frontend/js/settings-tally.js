@@ -3,6 +3,8 @@
  * The tax invoices, credit notes and receipts of a period as two files Tally imports (/tally):
  * first the ledgers (Import → Masters), then the vouchers (Import → Transactions). The ledger
  * names are kept as in the company's Tally, with one sales ledger per GST rate if it wants.
+ * With ERP on (D160), a third part: ERP's own books — purchase bills, debit notes, payments,
+ * journals, contras and receipts entered by hand — with their ledgers in Tally's groups.
  * One IIFE: no globals.
  */
 (function settingsTally() {
@@ -29,6 +31,23 @@
     });
   }
 
+  function booksText(b) {
+    if (!b.vouchers) return t("tally.books.empty");
+    return t(b.vouchers === 1 ? "tally.books.summary.one" : "tally.books.summary.many", { n: b.vouchers, amount: rupees(b.totalPaise) });
+  }
+
+  // ERP's books (D160), only for a company with ERP on.
+  const booksHtml = () => (data.books ? `
+      <div class="tally-ledgers" id="tallyBooks">
+        <p class="tally-summary">${escapeHtml(t("tally.books.title"))}</p>
+        <p class="settings-hint">${escapeHtml(t("tally.books.hint"))}</p>
+        <p class="tally-summary" id="tallyBooksSummary" role="status"></p>
+        <div class="tally-steps">
+          <div class="tally-step"><p>${escapeHtml(t("tally.books.step1"))}</p><button class="btn btn-outline" type="button" data-tally="books-ledgers"><i class="fa-solid fa-book" aria-hidden="true"></i> ${escapeHtml(t("tally.downloadLedgers"))}</button></div>
+          <div class="tally-step"><p>${escapeHtml(t("tally.books.step2"))}</p><button class="btn btn-primary" type="button" data-tally="books-vouchers"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> ${escapeHtml(t("tally.downloadVouchers"))}</button></div>
+        </div>
+      </div>` : "");
+
   function render() {
     const today = indiaToday();
     box.innerHTML = `
@@ -42,7 +61,7 @@
         <div class="tally-step"><p>${escapeHtml(t("tally.step1"))}</p><button class="btn btn-outline" type="button" data-tally="ledgers"><i class="fa-solid fa-users" aria-hidden="true"></i> ${escapeHtml(t("tally.downloadLedgers"))}</button></div>
         <div class="tally-step"><p>${escapeHtml(t("tally.step2"))}</p><button class="btn btn-primary" type="button" data-tally="vouchers"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> ${escapeHtml(t("tally.downloadVouchers"))}</button></div>
       </div>
-      <p class="settings-hint">${escapeHtml(t("tally.creditNoteHint"))}</p>
+      <p class="settings-hint">${escapeHtml(t("tally.creditNoteHint"))}</p>${booksHtml()}
       <details class="tally-ledgers">
         <summary>${escapeHtml(t("tally.ledgersTitle"))}</summary>
         <form id="tallyForm" autocomplete="off">
@@ -65,6 +84,7 @@
     try {
       const fresh = await crmApi(`/tally?${query(r)}`);
       if (mine === seq) el.textContent = summaryText(fresh.summary);
+      if (mine === seq && fresh.books && $("tallyBooksSummary")) $("tallyBooksSummary").textContent = booksText(fresh.books);
     } catch (error) {
       if (mine === seq) el.textContent = apiErrorMessage(error, t("tally.err.load"));
     }
@@ -76,6 +96,7 @@
       data = await crmApi(`/tally?${query({ from: `${today.slice(0, 8)}01`, to: today })}`);
       render();
       $("tallySummary").textContent = summaryText(data.summary);
+      if (data.books) $("tallyBooksSummary").textContent = booksText(data.books);
     } catch (error) {
       box.innerHTML = `<p class="settings-hint">${escapeHtml(apiErrorMessage(error, t("tally.err.load")))}</p>`;
     }

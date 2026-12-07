@@ -7,6 +7,10 @@ const purchaseBills = require('../services/purchaseBillService');
 const sales = require('../services/salesService');
 const priceLists = require('../services/priceListService');
 const invoices = require('../services/invoiceService');
+const books = require('../services/booksService');
+const bookReports = require('../services/booksReportsService');
+const gstReturns = require('../services/gstReturnsService');
+const bankRec = require('../services/bankRecService');
 const { requireApp } = require('../services/suiteService');
 const { authenticate } = require('../middleware/auth');
 const { requirePermission, requireRole } = require('../middleware/permissions');
@@ -17,6 +21,7 @@ const { indiaDate } = require('../utils/dates');
 const schemas = require('../validators/erp');
 const p = require('../validators/purchase');
 const s = require('../validators/sales');
+const b = require('../validators/books');
 
 // agreem360 ERP (Phase 1 of docs/SUITE_10_PHASES_PLAN.md; D156, D157; docs/ERP.md): only for a
 // company that turned ERP on (Settings → Apps). Its home needs the ERP module; its stock (godowns,
@@ -24,12 +29,15 @@ const s = require('../validators/sales');
 // settings, delete = undo an entry. Purchase (D158: suppliers, purchase orders, goods receipts,
 // bills, debit notes, payments) the Purchase module: view, create, edit (and send or close an
 // order), delete = cancel a goods receipt, bill, debit note or payment. Sales (D159: the counter bill,
-// delivery challans, sales returns, price lists) the Sales module: delete = cancel a challan.
+// delivery challans, sales returns, price lists) the Sales module: delete = cancel a challan. Accounts
+// (D160: ledgers, vouchers, expenses, the statements, GST summaries, bank reconciliation) the ERP
+// accounts module (books): delete = cancel a voucher entered by hand.
 const router = express.Router();
 router.use(authenticate, requireApp('erp'));
 const can = (action) => requirePermission('inventory', action);
 const buy = (action) => requirePermission('purchase', action);
 const sell = (action) => requirePermission('sales', action);
+const keep = (action) => requirePermission('books', action);
 const send = (res, data) => res.json({ success: true, data });
 const made = (res, data) => res.status(201).json({ success: true, data });
 
@@ -152,5 +160,35 @@ router.get('/returns', sell('view'), validate({ query: s.returnList }), async (r
 // A return makes a credit note: owners and admins, as the CRM's credit notes (routes/invoices.js).
 router.post('/returns', sell('create'), requireRole('owner', 'admin'), idempotency, validate({ body: s.returnCreate }), async (req, res) => made(res, await sales.createReturn(req, req.body)));
 router.get('/returns/:id', sell('view'), validate({ params: idParams }), async (req, res) => send(res, await sales.getReturn(req, req.valid.params.id)));
+
+// --- accounts (D160) ---
+const csv = (res, name, body) => {
+  res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
+  res.type('text/csv; charset=utf-8').send(body);
+};
+router.get('/books/ledgers', keep('view'), validate({ query: b.ledgerList }), async (req, res) => send(res, await books.listLedgers(req, req.valid.query)));
+router.post('/books/ledgers', keep('edit'), validate({ body: b.ledgerCreate }), async (req, res) => made(res, await books.createLedger(req, req.body)));
+router.patch('/books/ledgers/:id', keep('edit'), validate({ params: idParams, body: b.ledgerUpdate }), async (req, res) => send(res, await books.updateLedger(req, req.valid.params.id, req.body)));
+router.get('/books/ledgers/:id/statement', keep('view'), validate({ params: idParams, query: b.period }), async (req, res) => send(res, await books.statement(req, req.valid.params.id, req.valid.query)));
+router.get('/books/vouchers', keep('view'), validate({ query: b.voucherList }), async (req, res) => send(res, await books.listVouchers(req, req.valid.query)));
+router.post('/books/vouchers', keep('create'), idempotency, validate({ body: b.voucherCreate }), async (req, res) => made(res, await books.createVoucher(req, req.body)));
+router.get('/books/vouchers/:id', keep('view'), validate({ params: idParams }), async (req, res) => send(res, await books.getVoucher(req, req.valid.params.id)));
+router.post('/books/vouchers/:id/cancel', keep('delete'), validate({ params: idParams, body: b.reason }), async (req, res) => send(res, await books.cancelVoucher(req, req.valid.params.id, req.body)));
+router.post('/books/expenses', keep('create'), idempotency, validate({ body: b.expenseCreate }), async (req, res) => made(res, await books.createExpense(req, req.body)));
+router.get('/books/trial-balance', keep('view'), validate({ query: b.asOf }), async (req, res) => send(res, await bookReports.trialBalance(req, req.valid.query)));
+router.get('/books/profit-loss', keep('view'), validate({ query: b.period }), async (req, res) => send(res, await bookReports.profitAndLoss(req, req.valid.query)));
+router.get('/books/balance-sheet', keep('view'), validate({ query: b.asOf }), async (req, res) => send(res, await bookReports.balanceSheet(req, req.valid.query)));
+router.get('/books/outstanding', keep('view'), validate({ query: b.outstanding }), async (req, res) => send(res, await bookReports.outstanding(req, req.valid.query)));
+router.get('/books/gstr1', keep('view'), validate({ query: b.month }), async (req, res) => send(res, await gstReturns.gstr1(req, req.valid.query)));
+router.get('/books/gstr1.csv', keep('view'), validate({ query: b.gstr1Csv }), async (req, res) => csv(res, `gstr1-${req.valid.query.table}-${req.valid.query.month || 'month'}.csv`, await gstReturns.gstr1Csv(req, req.valid.query)));
+router.get('/books/gstr3b', keep('view'), validate({ query: b.month }), async (req, res) => send(res, await gstReturns.gstr3b(req, req.valid.query)));
+router.get('/books/itc', keep('view'), validate({ query: b.month }), async (req, res) => send(res, await gstReturns.itcRegister(req, req.valid.query)));
+router.get('/books/bank', keep('view'), async (req, res) => send(res, await bankRec.bankLedgers(req)));
+router.get('/books/bank/:id', keep('view'), validate({ params: idParams, query: b.period }), async (req, res) => send(res, await bankRec.reconcile(req, req.valid.params.id, req.valid.query)));
+router.post('/books/bank/:id/statement', keep('create'), validate({ params: idParams, body: b.bankStatement }), async (req, res) => made(res, await bankRec.importStatement(req, req.valid.params.id, req.body)));
+router.post('/books/bank/lines/:id/match', keep('edit'), validate({ params: idParams, body: b.bankMatch }), async (req, res) => send(res, await bankRec.match(req, req.valid.params.id, req.body)));
+router.post('/books/bank/lines/:id/unmatch', keep('edit'), validate({ params: idParams }), async (req, res) => send(res, await bankRec.setState(req, req.valid.params.id, 'open')));
+router.post('/books/bank/lines/:id/ignore', keep('edit'), validate({ params: idParams }), async (req, res) => send(res, await bankRec.setState(req, req.valid.params.id, 'ignored')));
+router.post('/books/bank/lines/:id/voucher', keep('create'), idempotency, validate({ params: idParams, body: b.bankVoucher }), async (req, res) => made(res, await bankRec.voucherFor(req, req.valid.params.id, req.body)));
 
 module.exports = router;

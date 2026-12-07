@@ -187,6 +187,77 @@ function ownLedger({ name, parent, duty }) {
   ].join(EOL);
 }
 
+// --- ERP's books (D160) -----------------------------------------------------------------------------
+// With ERP on, its other vouchers too: purchase bills, debit notes, payments (to suppliers and entered),
+// journals, contras and receipts entered by hand — each with its own lines (the sales, credit notes and
+// receipts of documents are the parts above). Their ledgers carry Tally's groups, a supplier its GSTIN
+// and state, a GST ledger its duty head, and an opening balance (a debit is negative in Tally).
+const BOOKS_TYPES = { purchase: 'Purchase', debit_note: 'Debit Note', payment: 'Payment', journal: 'Journal', contra: 'Contra', receipt: 'Receipt' };
+const DUTY = { input_cgst: 'Central Tax', input_sgst: 'State Tax', input_igst: 'Integrated Tax', output_cgst: 'Central Tax', output_sgst: 'State Tax', output_igst: 'Integrated Tax' };
+
+const booksFilter = (organizationId, range) => ({
+  organizationId, status: 'posted', date: { $gte: range.start, $lt: range.end },
+  $or: [{ type: { $in: ['purchase', 'debit_note', 'payment', 'journal', 'contra'] } }, { type: 'receipt', 'source.kind': 'manual' }],
+});
+
+async function booksOf(req, range) {
+  const Voucher = require('../models/Voucher'); // eslint-disable-line global-require
+  const AccountLedger = require('../models/AccountLedger'); // eslint-disable-line global-require
+  await require('./booksService').syncBooks(req.tenant.organizationId); // eslint-disable-line global-require -- it uses this service
+  const vouchers = await Voucher.find(booksFilter(req.tenant.organizationId, range)).sort({ date: 1, _id: 1 }).limit(MAX_DOCUMENTS + 1).lean();
+  const ids = new Set();
+  for (const v of vouchers) for (const l of v.lines) ids.add(String(l.ledgerId));
+  const ledgers = await AccountLedger.find({ organizationId: req.tenant.organizationId, _id: { $in: [...ids] } }).lean();
+  return { vouchers, ledgers: new Map(ledgers.map((l) => [String(l._id), l])) };
+}
+
+function booksLedger(l) {
+  const { groupName } = require('../constants/accountGroups'); // eslint-disable-line global-require
+  const duty = DUTY[l.systemKey];
+  return [
+    `<LEDGER NAME="${esc(l.name)}" ACTION="Create">`,
+    tag('NAME', l.name),
+    tag('PARENT', groupName(l.group)),
+    ...(l.party?.kind ? [tag('ISBILLWISEON', 'Yes')] : []),
+    ...(l.stateCode ? [tag('LEDSTATENAME', stateName(l.stateCode))] : []),
+    ...(l.party?.kind ? [tag('COUNTRYNAME', 'India'), tag('GSTREGISTRATIONTYPE', l.gstin ? 'Regular' : 'Unregistered')] : []),
+    ...(l.gstin ? [tag('PARTYGSTIN', l.gstin)] : []),
+    ...(duty ? [tag('TAXTYPE', 'GST'), tag('GSTDUTYHEAD', duty)] : []),
+    ...(l.openingPaise ? [tag('OPENINGBALANCE', amount(-l.openingPaise))] : []),
+    '</LEDGER>',
+  ].join(EOL);
+}
+
+function booksVoucher(v, ledgers) {
+  const type = BOOKS_TYPES[v.type];
+  const party = v.partyLedgerId ? ledgers.get(String(v.partyLedgerId)) : null;
+  const lines = v.lines.map((l) => {
+    const ledger = ledgers.get(String(l.ledgerId));
+    const paise = l.creditPaise - l.debitPaise; // Tally: a debit is negative
+    const isParty = Boolean(ledger?.party?.kind);
+    const bill = isParty ? (l.billNumber ? { name: l.billNumber, type: v.type === 'purchase' ? 'New Ref' : 'Agst Ref' } : { type: 'On Account' }) : null;
+    return entry(ledger?.name || 'Suspense A/c', paise, { party: isParty, bill });
+  });
+  return [
+    `<VOUCHER REMOTEID="crm-books-${esc(v._id)}" VCHTYPE="${esc(type)}" ACTION="Create" OBJVIEW="Accounting Voucher View">`,
+    tag('DATE', tallyDate(v.date)),
+    tag('VOUCHERTYPENAME', type),
+    tag('VOUCHERNUMBER', v.number),
+    ...(v.reference ? [tag('REFERENCE', v.reference)] : []),
+    ...(party ? [tag('PARTYLEDGERNAME', party.name)] : []),
+    ...(v.narration ? [tag('NARRATION', v.narration)] : []),
+    tag('PERSISTEDVIEW', 'Accounting Voucher View'),
+    tag('ISINVOICE', 'No'),
+    ...lines,
+    '</VOUCHER>',
+  ].join(EOL);
+}
+
+async function booksOn(req) {
+  const organization = await Organization.findById(req.tenant.organizationId).select('suite').lean();
+  return require('./suiteService').isOn(organization, 'erp'); // eslint-disable-line global-require
+}
+
 // --- the period's documents ---------------------------------------------------------------------
 async function load(req, query) {
   const range = rangeOf(query);
@@ -232,10 +303,15 @@ function summaryOf(documents, receipts) {
 }
 
 // --- the API --------------------------------------------------------------------------------------
-// GET /tally?from=&to=: the ledger names and what the period holds.
+// GET /tally?from=&to=: the ledger names and what the period holds (with ERP on, its books too).
 async function get(req, query) {
   const { range, settings, documents, receipts } = await load(req, query);
-  return { ...settings, defaults: DEFAULT_LEDGERS, range: { from: range.from, to: range.to }, summary: summaryOf(documents, receipts) };
+  let books = null;
+  if (await booksOn(req)) {
+    const { vouchers } = await booksOf(req, range);
+    books = { vouchers: vouchers.length, totalPaise: vouchers.reduce((sum, v) => sum + (v.totalPaise || 0), 0) };
+  }
+  return { ...settings, defaults: DEFAULT_LEDGERS, range: { from: range.from, to: range.to }, summary: summaryOf(documents, receipts), books };
 }
 
 // PATCH /tally { ledgers?, splitByRate? }
@@ -248,8 +324,20 @@ async function update(req, body) {
   return after;
 }
 
-// GET /tally/export?from=&to=&part=ledgers|vouchers → { fileName, body }
+// GET /tally/export?from=&to=&part=ledgers|vouchers|books-ledgers|books-vouchers → { fileName, body }
 async function exportXml(req, { part, ...query }) {
+  if (part.startsWith('books-')) {
+    if (!(await booksOn(req))) throw httpError(409, 'ERP_OFF', 'ERP\'s books are for a company with ERP on.');
+    const range = rangeOf(query);
+    if (range.days > MAX_DAYS) throw httpError(400, 'VALIDATION_ERROR', 'Choose at most a year.', [{ field: 'from', code: 'RANGE_TOO_LONG', message: 'At most 366 days.' }]);
+    const { vouchers, ledgers } = await booksOf(req, range);
+    if (vouchers.length > MAX_DOCUMENTS) throw httpError(400, 'TOO_MANY', 'More than 10,000 vouchers in this period: choose a shorter one.');
+    const body = part === 'books-ledgers'
+      ? envelope('All Masters', [...ledgers.values()].sort((a, b) => a.name.localeCompare(b.name)).map(booksLedger))
+      : envelope('Vouchers', vouchers.map((v) => booksVoucher(v, ledgers)));
+    await audit(req, { action: 'tally.exported', entityType: 'Organization', entityId: req.tenant.organizationId, changes: { part, from: range.from, to: range.to, vouchers: vouchers.length } });
+    return { fileName: `tally-${part}-${range.from}-to-${range.to}.xml`, body };
+  }
   const { range, settings, documents, receipts } = await load(req, query);
   if (documents.length > MAX_DOCUMENTS || receipts.length > MAX_DOCUMENTS) {
     throw httpError(400, 'TOO_MANY', 'More than 10,000 documents in this period: choose a shorter one.');

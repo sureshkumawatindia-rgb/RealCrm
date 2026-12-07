@@ -397,6 +397,16 @@ async function invoiceChallan(req, id, { billTo } = {}) {
       history: [{ stage: 'Delivered', from: '', at: now, byUserId: req.user._id, byName: req.user.name || '', note: `From delivery challan ${challan.number}` }],
       createdById: req.user._id,
     }], { session });
+    // What the kept goods cost (at the cost they went out at), for the books (D160).
+    let cost = 0;
+    for (const { line, quantity } of kept) {
+      const outs = await StockMove.find({ organizationId, 'ref.kind': 'challan', 'ref.id': challan._id, productId: line.productId, kind: 'challan_out' }).session(session).lean();
+      const outQty = outs.reduce((sum, m) => sum - m.quantity, 0);
+      const outValue = outs.reduce((sum, m) => sum - m.valuePaise, 0);
+      if (outQty > EPSILON) cost += Math.round((outValue / outQty) * quantity * (line.factor || 1));
+    }
+    challan.invoicedAt = now;
+    challan.invoicedCostPaise = cost;
     for (const { line, quantity } of kept) line.invoicedQty = q3((line.invoicedQty || 0) + quantity);
     challan.status = 'invoiced';
     challan.orderId = order._id;
@@ -413,6 +423,8 @@ async function reopenChallan(order, session) {
   const challan = await DeliveryChallan.findOne({ _id: order.challanId, organizationId: order.organizationId }).session(session);
   if (!challan || String(challan.orderId) !== String(order._id)) return;
   for (const line of challan.items) line.invoicedQty = 0;
+  challan.invoicedAt = undefined;
+  challan.invoicedCostPaise = 0;
   challan.orderId = undefined;
   challan.orderNumber = '';
   challan.status = 'open';

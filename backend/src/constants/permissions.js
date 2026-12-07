@@ -13,6 +13,7 @@ const MODULES = Object.freeze([
   'inventory', // D157: ERP's stock — godowns, the stock ledger, entries and reports
   'purchase', // D158: ERP's purchase — suppliers, purchase orders, goods receipts, bills and payments
   'sales', // D159: ERP's sales — the counter bill, delivery challans, sales returns, price lists
+  'books', // D160: ERP's accounts — ledgers, vouchers, statements, GST summaries, bank reconciliation
 ]);
 
 // The page names the Account Champions grid shows (old browser data stored these labels).
@@ -20,7 +21,7 @@ const MODULE_LABELS = Object.freeze({
   dashboard: 'Dashboard', customers: 'Customers', leads: 'Leads', accounts: 'Accounts', deals: 'Deals',
   tasks: 'Tasks', calendar: 'Calendar', marketing: 'Marketing', automation: 'Sales Automation', support: 'Support',
   reports: 'Reports & Analytics', insights: 'AI Insights', documents: 'Documents', products: 'Products', settings: 'Settings',
-  inbox: 'Inbox', projects: 'Projects', erp: 'ERP', inventory: 'Stock', purchase: 'Purchase', sales: 'ERP sales',
+  inbox: 'Inbox', projects: 'Projects', erp: 'ERP', inventory: 'Stock', purchase: 'Purchase', sales: 'ERP sales', books: 'ERP accounts',
 });
 
 const ACTIONS = Object.freeze(['view', 'create', 'edit', 'delete']);

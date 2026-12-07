@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Theme and language before the page is drawn (CP5) -->
+    <script src="js/boot.js"></script>
+    <title>Ledgers | agreem360</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="icon" type="image/png" href="./img/icons/icon-192.png" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/reports.css" />
+    <link rel="stylesheet" href="./css/erp.css" />
+  </head>
+  <body data-app="erp" data-app-name="ERP">
+    <!-- agreem360 ERP → Accounts → Ledgers (D160; docs/ERP.md section 7, js/erp-ledgers.js): the chart of accounts in Tally's groups with each ledger's balance; a ledger's statement (the cash book and the bank book are those of cash and bank). -->
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="mark"><img src="./img/icons/icon-192.png" alt="logo" /></span><span>agreem360</span>
+        </div>
+        <nav class="nav-group">
+          <a href="erp.html" class="nav-item"><i class="fa-solid fa-gauge"></i> ERP home</a>
+          <div class="nav-parent" data-group="erpSell">
+            <i class="fa-solid fa-cash-register"></i>
+            <span>Sales</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpSell">
+            <a href="erp-counter.html" class="nav-item"><i class="fa-solid fa-cash-register"></i> Counter bill</a>
+            <a href="erp-challans.html" class="nav-item"><i class="fa-solid fa-truck-ramp-box"></i> Delivery challans</a>
+            <a href="erp-returns.html" class="nav-item"><i class="fa-solid fa-rotate-left"></i> Sales returns</a>
+            <a href="erp-price-lists.html" class="nav-item"><i class="fa-solid fa-tags"></i> Price lists</a>
+            <a href="Quotations.html" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Quotations</a>
+            <a href="Orders.html" class="nav-item"><i class="fa-solid fa-truck-fast"></i> Orders</a>
+          </div>
+          <div class="nav-parent" data-group="erpBuy">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Purchase</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpBuy">
+            <a href="erp-suppliers.html" class="nav-item"><i class="fa-solid fa-truck-field"></i> Suppliers</a>
+            <a href="erp-purchase-orders.html" class="nav-item"><i class="fa-solid fa-file-signature"></i> Purchase orders</a>
+            <a href="erp-grn.html" class="nav-item"><i class="fa-solid fa-dolly"></i> Goods received</a>
+            <a href="erp-bills.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Purchase bills</a>
+          </div>
+          <div class="nav-parent" data-group="erpStock">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>Stock</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpStock">
+            <a href="erp-stock.html" class="nav-item"><i class="fa-solid fa-boxes-stacked"></i> Stock</a>
+            <a href="erp-moves.html" class="nav-item"><i class="fa-solid fa-list-ol"></i> Stock ledger</a>
+            <a href="erp-godowns.html" class="nav-item"><i class="fa-solid fa-warehouse"></i> Godowns</a>
+            <a href="erp-reports.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Stock reports</a>
+          </div>
+          <div class="nav-parent" data-group="erpBooks">
+            <i class="fa-solid fa-book"></i>
+            <span>Accounts</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpBooks">
+            <a href="erp-vouchers.html" class="nav-item"><i class="fa-solid fa-book-open"></i> Day book</a>
+            <a href="erp-ledgers.html" class="nav-item active"><i class="fa-solid fa-list-ul"></i> Ledgers</a>
+            <a href="erp-statements.html" class="nav-item"><i class="fa-solid fa-scale-balanced"></i> Financial statements</a>
+            <a href="erp-outstanding.html" class="nav-item"><i class="fa-solid fa-hourglass-half"></i> Outstanding</a>
+            <a href="erp-gst.html" class="nav-item"><i class="fa-solid fa-receipt"></i> GST returns</a>
+            <a href="erp-bank.html" class="nav-item"><i class="fa-solid fa-building-columns"></i> Bank reconciliation</a>
+          </div>
+          <a href="./Products.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Products</a>
+          <a href="./Settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="sidebar-user">
+            <img id="sidebar-user-avatar" src="" alt="" onerror="this.style.display = 'none'" />
+            <div>
+              <div class="sidebar-user-name" id="sidebar-user-name"></div>
+              <div class="sidebar-user-email" id="sidebar-user-email"></div>
+            </div>
+          </div>
+          <a href="#" class="logout-link" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</a>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <button id="menu-toggle" class="icon-btn" style="display: none" type="button" aria-label="Open navigation" data-i18n-aria-label="leads.open-navigation"><i class="fa-solid fa-bars"></i></button>
+            <h2 data-i18n="nav.erpLedgers">Ledgers</h2>
+          </div>
+        </header>
+
+        <div class="page">
+          <div class="erp-toolbar">
+            <div class="erp-filters">
+              <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="lgQ" placeholder="Search a ledger" data-i18n-placeholder="erp.bk.lg.search" aria-label="Search a ledger" data-i18n-aria-label="erp.bk.lg.search" /></div>
+              <select class="filter" id="lgGroup" aria-label="Group" data-i18n-aria-label="erp.bk.col.group">
+                <option value="" data-i18n="erp.bk.lg.allGroups">All groups</option>
+              </select>
+              <select class="filter" id="lgShow" aria-label="Show" data-i18n-aria-label="deliv.show">
+                <option value="true" data-i18n="erp.bk.lg.inUse">In use</option>
+                <option value="false" data-i18n="erp.bk.lg.archived">Archived</option>
+                <option value="all" data-i18n="erp.bk.lg.all">All ledgers</option>
+              </select>
+            </div>
+            <div class="erp-toolbar__right">
+              <button class="btn btn-outline" id="lgCash" type="button"><i class="fa-solid fa-money-bill-wave"></i> <span data-i18n="erp.bk.lg.cashBook">Cash book</span></button>
+              <button class="btn btn-outline" id="lgBank" type="button"><i class="fa-solid fa-building-columns"></i> <span data-i18n="erp.bk.lg.bankBook">Bank book</span></button>
+              <button class="btn btn-primary" id="lgAdd" type="button"><i class="fa-solid fa-plus"></i> <span data-i18n="erp.bk.lg.add">Add a ledger</span></button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="report-table erp-click-table" id="lgTable"><p class="erp-empty"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="bulkbar.loading">Loading…</span></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="lgWin">
+      <div class="modal modal--doc" role="dialog" aria-modal="true" aria-labelledby="lgWinTitle">
+        <div class="modal-head">
+          <div><h3 id="lgWinTitle"></h3><p class="modal-subtitle erp-item-facts" id="lgWinFacts"></p></div>
+          <button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+          <div class="erp-item-actions" id="lgWinActions"></div>
+          <div class="erp-filters bk-period">
+            <label class="erp-date"><span data-i18n="erp.moves.from">From</span> <input type="date" id="lgFrom" /></label>
+            <label class="erp-date"><span data-i18n="erp.moves.to">To</span> <input type="date" id="lgTo" /></label>
+          </div>
+          <div id="lgWinBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="lgModal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lgFormTitle">
+        <form id="lgForm" novalidate>
+          <div class="modal-head"><h3 id="lgFormTitle" data-i18n="erp.bk.lg.add">Add a ledger</h3><button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button></div>
+          <div class="modal-body">
+            <div class="field-row">
+              <div class="field"><label for="lgName" data-i18n="erp.bk.lg.name">Name</label><input id="lgName" type="text" maxlength="100" /></div>
+              <div class="field"><label for="lgGroupPick" data-i18n="erp.bk.col.group">Group</label><select id="lgGroupPick"></select><small class="settings-hint" id="lgGroupHint"></small></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="lgOpening" data-i18n="erp.bk.lg.opening">Opening balance (₹)</label>
+                <div class="buy-pair"><input id="lgOpening" type="number" min="0" step="0.01" inputmode="decimal" /><select id="lgOpeningSide" aria-label="Debit or credit" data-i18n-aria-label="erp.bk.lg.side"><option value="dr" data-i18n="erp.bk.drLong">Dr (debit)</option><option value="cr" data-i18n="erp.bk.crLong">Cr (credit)</option></select></div>
+                <small class="settings-hint" id="lgOpeningHint"></small>
+              </div>
+              <div class="field"><label for="lgGstin" data-i18n="erp.bk.lg.gstin">GSTIN</label><input id="lgGstin" type="text" maxlength="15" autocomplete="off" /></div>
+            </div>
+            <fieldset class="bk-bank" id="lgBankBox" hidden>
+              <legend data-i18n="erp.bk.lg.bankDetails">Bank details</legend>
+              <div class="field-row sell-three">
+                <div class="field"><label for="lgBankName" data-i18n="erp.bk.lg.bankName">Bank</label><input id="lgBankName" type="text" maxlength="80" /></div>
+                <div class="field"><label for="lgAccount" data-i18n="erp.bk.lg.account">Account number</label><input id="lgAccount" type="text" inputmode="numeric" maxlength="20" autocomplete="off" /></div>
+                <div class="field"><label for="lgIfsc" data-i18n="erp.bk.lg.ifsc">IFSC</label><input id="lgIfsc" type="text" maxlength="11" autocomplete="off" /></div>
+              </div>
+            </fieldset>
+            <div class="field"><label for="lgNotes" data-i18n="erp.sup.notes">Note</label><textarea id="lgNotes" rows="2" maxlength="500"></textarea></div>
+            <p class="form-error" id="lgError" role="alert" hidden></p>
+          </div>
+          <div class="modal-foot">
+            <button data-i18n="common.cancel" class="btn btn-outline" type="button" data-close>Cancel</button>
+            <button data-i18n="common.save" class="btn btn-primary" type="submit" id="lgSave">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/erp-entry.js"></script>
+    <script src="js/erp-doc.js"></script>
+    <script src="js/erp-books.js"></script>
+    <script src="js/erp-ledgers.js"></script>
+  </body>
+</html>

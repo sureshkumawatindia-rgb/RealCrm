@@ -20,8 +20,9 @@ const PRODUCTS = Object.freeze([
   // Phase 1 (D156 onwards): the modules its pages need; more come with each checkpoint.
   // erp: its home's numbers; inventory: stock, godowns and their reports (D157); purchase: suppliers,
   // purchase orders, goods receipts, bills, debit notes and payments (D158); sales: the counter bill,
-  // delivery challans, sales returns and price lists (D159).
-  { id: 'erp', short: 'ERP', icon: 'fa-boxes-stacked', status: 'beta', home: 'erp.html', modules: ['erp', 'inventory', 'purchase', 'sales'] },
+  // delivery challans, sales returns and price lists (D159); books: the accounts — ledgers, vouchers,
+  // statements, GST summaries, bank reconciliation (D160).
+  { id: 'erp', short: 'ERP', icon: 'fa-boxes-stacked', status: 'beta', home: 'erp.html', modules: ['erp', 'inventory', 'purchase', 'sales', 'books'] },
   { id: 'marketing', short: 'Marketing', icon: 'fa-bullhorn', status: 'coming' },
   { id: 'hrm', short: 'HRM', icon: 'fa-id-badge', status: 'coming' },
   { id: 'scm', short: 'SCM', icon: 'fa-truck-ramp-box', status: 'coming' },

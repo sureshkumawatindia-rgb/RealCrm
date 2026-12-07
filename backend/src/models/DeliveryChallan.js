@@ -49,6 +49,10 @@ const deliveryChallanSchema = new mongoose.Schema(
     status: { type: String, enum: CHALLAN_STATUSES, default: 'open' },
     orderId: { type: ObjectId, ref: 'Order' }, // what the customer kept, invoiced
     orderNumber: { type: String, default: '' },
+    // D160: when the kept goods were invoiced, and what they cost (the books count goods out on a
+    // challan as the company's stock until then).
+    invoicedAt: { type: Date },
+    invoicedCostPaise: { type: Number, default: 0 },
     cancelledAt: { type: Date },
     cancelReason: { type: String, trim: true, maxlength: 300, default: '' },
     createdById: { type: ObjectId, ref: 'User' },

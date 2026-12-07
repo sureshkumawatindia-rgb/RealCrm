@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Theme and language before the page is drawn (CP5) -->
+    <script src="js/boot.js"></script>
+    <title>Bank reconciliation | agreem360</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="icon" type="image/png" href="./img/icons/icon-192.png" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/reports.css" />
+    <link rel="stylesheet" href="./css/erp.css" />
+  </head>
+  <body data-app="erp" data-app-name="ERP">
+    <!-- agreem360 ERP → Accounts → Bank reconciliation (D160; docs/ERP.md section 7, js/erp-bank.js): the bank's statement (a CSV read here) matched with the books; what only the bank knew becomes a voucher. -->
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="mark"><img src="./img/icons/icon-192.png" alt="logo" /></span><span>agreem360</span>
+        </div>
+        <nav class="nav-group">
+          <a href="erp.html" class="nav-item"><i class="fa-solid fa-gauge"></i> ERP home</a>
+          <div class="nav-parent" data-group="erpSell">
+            <i class="fa-solid fa-cash-register"></i>
+            <span>Sales</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpSell">
+            <a href="erp-counter.html" class="nav-item"><i class="fa-solid fa-cash-register"></i> Counter bill</a>
+            <a href="erp-challans.html" class="nav-item"><i class="fa-solid fa-truck-ramp-box"></i> Delivery challans</a>
+            <a href="erp-returns.html" class="nav-item"><i class="fa-solid fa-rotate-left"></i> Sales returns</a>
+            <a href="erp-price-lists.html" class="nav-item"><i class="fa-solid fa-tags"></i> Price lists</a>
+            <a href="Quotations.html" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Quotations</a>
+            <a href="Orders.html" class="nav-item"><i class="fa-solid fa-truck-fast"></i> Orders</a>
+          </div>
+          <div class="nav-parent" data-group="erpBuy">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Purchase</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpBuy">
+            <a href="erp-suppliers.html" class="nav-item"><i class="fa-solid fa-truck-field"></i> Suppliers</a>
+            <a href="erp-purchase-orders.html" class="nav-item"><i class="fa-solid fa-file-signature"></i> Purchase orders</a>
+            <a href="erp-grn.html" class="nav-item"><i class="fa-solid fa-dolly"></i> Goods received</a>
+            <a href="erp-bills.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Purchase bills</a>
+          </div>
+          <div class="nav-parent" data-group="erpStock">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>Stock</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpStock">
+            <a href="erp-stock.html" class="nav-item"><i class="fa-solid fa-boxes-stacked"></i> Stock</a>
+            <a href="erp-moves.html" class="nav-item"><i class="fa-solid fa-list-ol"></i> Stock ledger</a>
+            <a href="erp-godowns.html" class="nav-item"><i class="fa-solid fa-warehouse"></i> Godowns</a>
+            <a href="erp-reports.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Stock reports</a>
+          </div>
+          <div class="nav-parent" data-group="erpBooks">
+            <i class="fa-solid fa-book"></i>
+            <span>Accounts</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpBooks">
+            <a href="erp-vouchers.html" class="nav-item"><i class="fa-solid fa-book-open"></i> Day book</a>
+            <a href="erp-ledgers.html" class="nav-item"><i class="fa-solid fa-list-ul"></i> Ledgers</a>
+            <a href="erp-statements.html" class="nav-item"><i class="fa-solid fa-scale-balanced"></i> Financial statements</a>
+            <a href="erp-outstanding.html" class="nav-item"><i class="fa-solid fa-hourglass-half"></i> Outstanding</a>
+            <a href="erp-gst.html" class="nav-item"><i class="fa-solid fa-receipt"></i> GST returns</a>
+            <a href="erp-bank.html" class="nav-item active"><i class="fa-solid fa-building-columns"></i> Bank reconciliation</a>
+          </div>
+          <a href="./Products.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Products</a>
+          <a href="./Settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="sidebar-user">
+            <img id="sidebar-user-avatar" src="" alt="" onerror="this.style.display = 'none'" />
+            <div>
+              <div class="sidebar-user-name" id="sidebar-user-name"></div>
+              <div class="sidebar-user-email" id="sidebar-user-email"></div>
+            </div>
+          </div>
+          <a href="#" class="logout-link" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</a>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <button id="menu-toggle" class="icon-btn" style="display: none" type="button" aria-label="Open navigation" data-i18n-aria-label="leads.open-navigation"><i class="fa-solid fa-bars"></i></button>
+            <h2 data-i18n="nav.erpBank">Bank reconciliation</h2>
+          </div>
+        </header>
+
+        <div class="page">
+          <div class="erp-toolbar">
+            <div class="erp-filters">
+              <select class="filter" id="brLedger" aria-label="Bank account" data-i18n-aria-label="erp.bk.br.account"></select>
+              <label class="erp-date"><span data-i18n="erp.bk.asOn">As on</span> <input type="date" id="brTo" /></label>
+              <select class="filter" id="brShow" aria-label="Show" data-i18n-aria-label="deliv.show">
+                <option value="open" data-i18n="erp.bk.br.showOpen">Not matched yet</option>
+                <option value="" data-i18n="erp.bk.br.showAll">All statement lines</option>
+                <option value="matched" data-i18n="erp.bk.br.showMatched">Matched</option>
+                <option value="ignored" data-i18n="erp.bk.br.showIgnored">Left out</option>
+              </select>
+            </div>
+            <div class="erp-toolbar__right">
+              <button class="btn btn-primary" id="brImport" type="button"><i class="fa-solid fa-file-import"></i> <span data-i18n="erp.bk.br.import">Bring in a statement</span></button>
+            </div>
+          </div>
+          <div id="brSummary"></div>
+          <div class="panel bk-panel">
+            <div class="panel-head"><h3 data-i18n="erp.bk.br.statement">The bank's statement</h3></div>
+            <div class="report-table erp-click-table" id="brLines"><p class="erp-empty"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="bulkbar.loading">Loading…</span></p></div>
+          </div>
+          <div class="panel bk-panel">
+            <div class="panel-head"><h3 data-i18n="erp.bk.br.books">In the books, not in the bank yet</h3></div>
+            <div class="report-table erp-click-table" id="brBook"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="brModal">
+      <div class="modal modal--doc" role="dialog" aria-modal="true" aria-labelledby="brFormTitle">
+        <form id="brForm" novalidate>
+          <div class="modal-head"><h3 id="brFormTitle" data-i18n="erp.bk.br.import">Bring in a statement</h3><button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button></div>
+          <div class="modal-body">
+            <p class="bk-hint" data-i18n="erp.bk.br.importHint">Download the statement from your net banking as a CSV (or open it in Excel and save it as CSV) and choose it here. Lines brought in before are skipped; each line is matched with the entry in your books of the same amount, up to a week apart.</p>
+            <div class="field"><label for="brFile" data-i18n="erp.bk.br.file">Statement file (CSV)</label><input id="brFile" type="file" accept=".csv,text/csv" /></div>
+            <div id="brMap" hidden>
+              <p class="bk-hint" data-i18n="erp.bk.br.mapHint">Check which column is which (the names of the columns were read from the file):</p>
+              <div class="field-row sell-three">
+                <div class="field"><label for="brColDate" data-i18n="erp.dn.date">Date</label><select id="brColDate"></select></div>
+                <div class="field"><label for="brColDesc" data-i18n="erp.bk.br.colDesc">Description</label><select id="brColDesc"></select></div>
+                <div class="field"><label for="brColRef" data-i18n="erp.bk.br.colRef">Reference or cheque number</label><select id="brColRef"></select></div>
+              </div>
+              <div class="field-row sell-three">
+                <div class="field"><label for="brColOut" data-i18n="erp.bk.br.colOut">Money out (withdrawal)</label><select id="brColOut"></select></div>
+                <div class="field"><label for="brColIn" data-i18n="erp.bk.br.colIn">Money in (deposit)</label><select id="brColIn"></select></div>
+                <div class="field"><label for="brColBal" data-i18n="erp.bk.br.colBal">Balance</label><select id="brColBal"></select></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="brDates" data-i18n="erp.bk.br.dates">Dates are written</label>
+                  <select id="brDates">
+                    <option value="dmy" data-i18n="erp.bk.br.dmy">Day first (31/03/2026)</option>
+                    <option value="mdy" data-i18n="erp.bk.br.mdy">Month first (03/31/2026)</option>
+                  </select>
+                </div>
+              </div>
+              <p class="report-note" id="brPreviewNote"></p>
+              <div class="report-table" id="brPreview"></div>
+            </div>
+            <p class="form-error" id="brError" role="alert" hidden></p>
+          </div>
+          <div class="modal-foot">
+            <button data-i18n="common.cancel" class="btn btn-outline" type="button" data-close>Cancel</button>
+            <button data-i18n="erp.bk.br.bringIn" class="btn btn-primary" type="submit" id="brSave">Bring in</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="brWin">
+      <div class="modal modal--doc" role="dialog" aria-modal="true" aria-labelledby="brWinTitle">
+        <div class="modal-head">
+          <div><h3 id="brWinTitle"></h3><p class="modal-subtitle erp-item-facts" id="brWinFacts"></p></div>
+          <button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" id="brWinBody"></div>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/erp-entry.js"></script>
+    <script src="js/erp-doc.js"></script>
+    <script src="js/erp-books.js"></script>
+    <script src="js/erp-bank.js"></script>
+  </body>
+</html>

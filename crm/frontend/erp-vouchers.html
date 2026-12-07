@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Theme and language before the page is drawn (CP5) -->
+    <script src="js/boot.js"></script>
+    <title>Day book | agreem360</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="icon" type="image/png" href="./img/icons/icon-192.png" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/reports.css" />
+    <link rel="stylesheet" href="./css/erp.css" />
+  </head>
+  <body data-app="erp" data-app-name="ERP">
+    <!-- agreem360 ERP → Accounts → Day book (D160; docs/ERP.md section 7, js/erp-vouchers.js): every voucher of a period — the ones the documents posted, and payments, receipts, contras, journals and expenses entered by hand. -->
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="mark"><img src="./img/icons/icon-192.png" alt="logo" /></span><span>agreem360</span>
+        </div>
+        <nav class="nav-group">
+          <a href="erp.html" class="nav-item"><i class="fa-solid fa-gauge"></i> ERP home</a>
+          <div class="nav-parent" data-group="erpSell">
+            <i class="fa-solid fa-cash-register"></i>
+            <span>Sales</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpSell">
+            <a href="erp-counter.html" class="nav-item"><i class="fa-solid fa-cash-register"></i> Counter bill</a>
+            <a href="erp-challans.html" class="nav-item"><i class="fa-solid fa-truck-ramp-box"></i> Delivery challans</a>
+            <a href="erp-returns.html" class="nav-item"><i class="fa-solid fa-rotate-left"></i> Sales returns</a>
+            <a href="erp-price-lists.html" class="nav-item"><i class="fa-solid fa-tags"></i> Price lists</a>
+            <a href="Quotations.html" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Quotations</a>
+            <a href="Orders.html" class="nav-item"><i class="fa-solid fa-truck-fast"></i> Orders</a>
+          </div>
+          <div class="nav-parent" data-group="erpBuy">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Purchase</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpBuy">
+            <a href="erp-suppliers.html" class="nav-item"><i class="fa-solid fa-truck-field"></i> Suppliers</a>
+            <a href="erp-purchase-orders.html" class="nav-item"><i class="fa-solid fa-file-signature"></i> Purchase orders</a>
+            <a href="erp-grn.html" class="nav-item"><i class="fa-solid fa-dolly"></i> Goods received</a>
+            <a href="erp-bills.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Purchase bills</a>
+          </div>
+          <div class="nav-parent" data-group="erpStock">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>Stock</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpStock">
+            <a href="erp-stock.html" class="nav-item"><i class="fa-solid fa-boxes-stacked"></i> Stock</a>
+            <a href="erp-moves.html" class="nav-item"><i class="fa-solid fa-list-ol"></i> Stock ledger</a>
+            <a href="erp-godowns.html" class="nav-item"><i class="fa-solid fa-warehouse"></i> Godowns</a>
+            <a href="erp-reports.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Stock reports</a>
+          </div>
+          <div class="nav-parent" data-group="erpBooks">
+            <i class="fa-solid fa-book"></i>
+            <span>Accounts</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpBooks">
+            <a href="erp-vouchers.html" class="nav-item active"><i class="fa-solid fa-book-open"></i> Day book</a>
+            <a href="erp-ledgers.html" class="nav-item"><i class="fa-solid fa-list-ul"></i> Ledgers</a>
+            <a href="erp-statements.html" class="nav-item"><i class="fa-solid fa-scale-balanced"></i> Financial statements</a>
+            <a href="erp-outstanding.html" class="nav-item"><i class="fa-solid fa-hourglass-half"></i> Outstanding</a>
+            <a href="erp-gst.html" class="nav-item"><i class="fa-solid fa-receipt"></i> GST returns</a>
+            <a href="erp-bank.html" class="nav-item"><i class="fa-solid fa-building-columns"></i> Bank reconciliation</a>
+          </div>
+          <a href="./Products.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Products</a>
+          <a href="./Settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="sidebar-user">
+            <img id="sidebar-user-avatar" src="" alt="" onerror="this.style.display = 'none'" />
+            <div>
+              <div class="sidebar-user-name" id="sidebar-user-name"></div>
+              <div class="sidebar-user-email" id="sidebar-user-email"></div>
+            </div>
+          </div>
+          <a href="#" class="logout-link" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</a>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <button id="menu-toggle" class="icon-btn" style="display: none" type="button" aria-label="Open navigation" data-i18n-aria-label="leads.open-navigation"><i class="fa-solid fa-bars"></i></button>
+            <h2 data-i18n="nav.erpVouchers">Day book</h2>
+          </div>
+        </header>
+
+        <div class="page">
+          <div class="erp-toolbar">
+            <div class="erp-filters">
+              <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="dvQ" placeholder="Search number, narration or reference" data-i18n-placeholder="erp.bk.dv.search" aria-label="Search number, narration or reference" data-i18n-aria-label="erp.bk.dv.search" /></div>
+              <select class="filter" id="dvType" aria-label="Voucher type" data-i18n-aria-label="erp.bk.col.type">
+                <option value="" data-i18n="erp.bk.dv.allTypes">All vouchers</option>
+                <option value="sales" data-i18n="erp.bk.type.sales">Sales</option>
+                <option value="credit_note" data-i18n="erp.bk.type.credit_note">Credit note</option>
+                <option value="receipt" data-i18n="erp.bk.type.receipt">Receipt</option>
+                <option value="purchase" data-i18n="erp.bk.type.purchase">Purchase</option>
+                <option value="debit_note" data-i18n="erp.bk.type.debit_note">Debit note</option>
+                <option value="payment" data-i18n="erp.bk.type.payment">Payment</option>
+                <option value="journal" data-i18n="erp.bk.type.journal">Journal</option>
+                <option value="contra" data-i18n="erp.bk.type.contra">Contra</option>
+              </select>
+              <label class="erp-date"><span data-i18n="erp.moves.from">From</span> <input type="date" id="dvFrom" /></label>
+              <label class="erp-date"><span data-i18n="erp.moves.to">To</span> <input type="date" id="dvTo" /></label>
+              <label class="erp-check"><input type="checkbox" id="dvCancelled" /> <span data-i18n="erp.bk.dv.cancelledToo">Cancelled ones too</span></label>
+            </div>
+            <div class="erp-toolbar__right">
+              <button class="btn btn-outline" id="dvExpense" type="button"><i class="fa-solid fa-receipt"></i> <span data-i18n="erp.bk.exp.add">Add an expense</span></button>
+              <button class="btn btn-primary" id="dvAdd" type="button"><i class="fa-solid fa-plus"></i> <span data-i18n="erp.bk.dv.new">New voucher</span></button>
+            </div>
+          </div>
+          <p class="text-muted erp-count" id="dvSum"></p>
+          <div class="panel">
+            <div class="report-table erp-click-table" id="dvTable"><p class="erp-empty"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="bulkbar.loading">Loading…</span></p></div>
+            <div class="data-actions erp-more"><button data-i18n="list.more" class="btn btn-outline" id="dvMore" type="button" hidden>Show more</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="dvModal">
+      <div class="modal modal--doc" role="dialog" aria-modal="true" aria-labelledby="dvFormTitle">
+        <form id="dvForm" novalidate>
+          <div class="modal-head"><h3 id="dvFormTitle" data-i18n="erp.bk.dv.new">New voucher</h3><button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button></div>
+          <div class="modal-body">
+            <div class="ee-types" role="tablist" aria-label="Voucher type" data-i18n-aria-label="erp.bk.col.type">
+              <button type="button" role="tab" data-dv-type="payment" data-i18n="erp.bk.type.payment">Payment</button>
+              <button type="button" role="tab" data-dv-type="receipt" data-i18n="erp.bk.type.receipt">Receipt</button>
+              <button type="button" role="tab" data-dv-type="contra" data-i18n="erp.bk.type.contra">Contra</button>
+              <button type="button" role="tab" data-dv-type="journal" data-i18n="erp.bk.type.journal">Journal</button>
+            </div>
+            <p class="bk-hint" id="dvTypeHint"></p>
+            <div class="field-row">
+              <div class="field"><label for="dvDate" data-i18n="erp.dn.date">Date</label><input id="dvDate" type="date" /></div>
+              <div class="field"><label for="dvRef" data-i18n="erp.bk.f.referenceLong">Reference (cheque, UTR or bill number)</label><input id="dvRef" type="text" maxlength="80" /></div>
+            </div>
+            <div id="dvLines"></div>
+            <div class="field"><label for="dvNarration" data-i18n="erp.bk.f.narration">Narration</label><textarea id="dvNarration" rows="2" maxlength="500"></textarea></div>
+            <p class="form-error" id="dvError" role="alert" hidden></p>
+          </div>
+          <div class="modal-foot">
+            <button data-i18n="common.cancel" class="btn btn-outline" type="button" data-close>Cancel</button>
+            <button data-i18n="common.save" class="btn btn-primary" type="submit" id="dvSave">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="dxModal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dxTitle">
+        <form id="dxForm" novalidate>
+          <div class="modal-head"><h3 id="dxTitle" data-i18n="erp.bk.exp.add">Add an expense</h3><button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button></div>
+          <div class="modal-body">
+            <p class="bk-hint" data-i18n="erp.bk.exp.hint">Rent, salaries, electricity, freight … with the GST on its bill: the input GST is kept for your GSTR-3B.</p>
+            <div class="field-row">
+              <div class="field"><label for="dxLedger" data-i18n="erp.bk.exp.ledger">Expense</label><select id="dxLedger"></select></div>
+              <div class="field"><label for="dxFrom" data-i18n="erp.bk.exp.from">Paid from</label><select id="dxFrom"></select></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="dxAmount" data-i18n="erp.bk.exp.amount">Amount before GST (₹)</label><input id="dxAmount" type="number" min="0" step="0.01" inputmode="decimal" /></div>
+              <div class="field"><label for="dxRate" data-i18n="erp.bk.exp.rate">GST on the bill</label>
+                <select id="dxRate">
+                  <option value="0" data-i18n="erp.bk.exp.noGst">No GST</option>
+                  <option value="5">5%</option>
+                  <option value="12">12%</option>
+                  <option value="18">18%</option>
+                  <option value="28">28%</option>
+                </select>
+              </div>
+            </div>
+            <label class="erp-check buy-check" id="dxInterWrap"><input type="checkbox" id="dxInter" /> <span data-i18n="erp.bk.exp.inter">The bill is from another state (IGST)</span></label>
+            <p class="report-note" id="dxTotal"></p>
+            <div class="field-row">
+              <div class="field"><label for="dxDate" data-i18n="erp.dn.date">Date</label><input id="dxDate" type="date" /></div>
+              <div class="field"><label for="dxRef" data-i18n="erp.bk.exp.ref">Bill number</label><input id="dxRef" type="text" maxlength="80" /></div>
+            </div>
+            <div class="field"><label for="dxNarration" data-i18n="erp.bk.f.narration">Narration</label><input id="dxNarration" type="text" maxlength="500" /></div>
+            <p class="bk-hint" data-i18n="erp.bk.exp.newHead">Another kind of expense? Add its ledger in Ledgers (group Indirect Expenses).</p>
+            <p class="form-error" id="dxError" role="alert" hidden></p>
+          </div>
+          <div class="modal-foot">
+            <button data-i18n="common.cancel" class="btn btn-outline" type="button" data-close>Cancel</button>
+            <button data-i18n="common.save" class="btn btn-primary" type="submit" id="dxSave">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/erp-entry.js"></script>
+    <script src="js/erp-doc.js"></script>
+    <script src="js/erp-books.js"></script>
+    <script src="js/erp-vouchers.js"></script>
+  </body>
+</html>
