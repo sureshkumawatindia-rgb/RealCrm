@@ -10,8 +10,8 @@ checkpoint; what is built is marked with its decision number.
 | 1C | Purchase: suppliers, purchase orders, goods received, purchase bills | **Built** (D158, 2026-11-16) |
 | 1D | Sales in the ERP: delivery challans, returns, price lists, counter bill | **Built** (D159, 2026-11-16) |
 | 1E | Accounts: double entry, books, P&L, balance sheet, GST summaries, Tally | **Built** (D160, 2026-12-07) |
-| 1F | Manufacturing: bills of materials and production | Next |
-| 1G | Ship: Hindi, phones, help, sample data, browser tests, website page, prices | — |
+| 1F | Manufacturing: bills of materials and production | **Built** (D162, 2026-12-08) |
+| 1G | Ship: Hindi, phones, help, sample data, browser tests, website page, prices | Next |
 
 ## 1. The agreem360 apps (D156)
 
@@ -61,8 +61,9 @@ company's** numbers — whoever has the ERP module sees them, not only their own
   — until the stock ledger (1B) brings godowns, every movement and the weighted average cost; the
   six lowest.
 - **The latest tax invoices and credit notes** (to their order).
-- **Coming next in ERP**: what checkpoints 1B–1F bring, so early-access companies can tell us
-  what they need first.
+- **Coming next in ERP**: what checkpoints 1B–1F brought, so early-access companies could tell us
+  what they needed first — shown until the last of them was built (1F, D162), and again whenever a
+  checkpoint adds a line (`NEXT` in `js/erp.js`).
 
 ERP off for the company: the page says so, with **Open Settings → Apps** for owners and admins.
 No ERP module: the page says whom to ask.
@@ -396,7 +397,60 @@ balance, profit & loss, balance sheet, outstanding), `gstReturnsService.js` (GST
 GSTR-3B, the ITC register), `bankRecService.js`; `tallyService.js` (the books parts); routes under
 `/api/v1/erp/books/…` (`routes/erp.js`, `validators/books.js`).
 
-## 8. Tests
+## 8. Manufacturing (D162)
+
+Making goods from raw material: what a product takes (its bill of materials), production orders that
+issue the raw material and bring in what was made, and what one piece really cost. The pages need the
+**Manufacturing** module (`manufacturing`): view; create (a BOM, plan production, issue raw material,
+finish); edit (change or archive a BOM); **delete** = cancel a production order (a finished one: undo
+it). The ERP menu has a group of its own, Manufacturing.
+
+### 8.1 Bills of materials (`erp-bom.html`)
+A BOM says what makes a quantity of a product (1 almirah, or a batch of 10 litres): its raw material —
+each a product, in its own unit —, the scrap or by-products it leaves (into stock at their value, which
+comes off the cost; never a product with serial numbers), and the other costs of making it (labour,
+power, job work, packing). It shows what that comes to at today's stock costs (each material's average
+cost, else its buying rate), in all and per unit, and names the materials with no cost yet. A product
+may have more than one BOM: its first is its default, another can be made the default, and archived
+ones stay for the orders made from them. A product is never one of its own materials, directly or round
+about (A from B, B from A), and a material is listed once. A product that is made can be a material of
+another (a part made first, in a production order of its own).
+
+### 8.2 Production (`erp-production.html`)
+**Plan production**: the product, its BOM (the default first), how many, the day it is to be made
+(ahead too), the godown the raw material comes from and the one what is made goes into; the form shows
+what it needs against the stock (what is short in red) and what it should cost. The order
+(`PRD/26-27/0001`) keeps the materials it needs (the BOM's, for the quantity; whole pieces of products
+with serial numbers), the scrap expected and the other costs. **Issue raw material**: what is still to
+issue, or what is typed per line, out of its godown (stock kind *Used in making*; batches that expire
+first and the oldest serial numbers go first; never more than the godown has) — the order is in
+progress. **Finish**: how many were made (and rejected in making, which is not stocked), what each
+material really used — more is issued as it finishes, what was left over comes back into stock (*Back
+from making*, at the cost it went out at) —, the scrap into stock (at its cost, or a value typed), the
+other costs, and a batch (with its expiry) or serial numbers for a product that keeps them. What was
+made comes into its godown (*Made*) at **its cost: the materials used, less the scrap, plus the other
+costs**, kept on the order with the cost per unit. An order can be finished without issuing first: the
+plan is issued as it finishes. **Cancel**: the raw material issued comes back. A finished order can be
+**undone** while what it made (and its scrap) is still in the godown: it goes out again (*Making
+undone*) and the raw material comes back. The page shows what is planned, in progress and finished this
+month, and what that made is worth.
+
+### 8.3 The stock and the books
+The stock ledger keeps the value: materials leave at their average cost and what is made comes in at
+its cost, so the stock's value grows only by the other costs. The books' closing stock counts them, as
+Tally values stock: the money paid for labour or power is entered in the day book as the expense it is
+(Wages, Power — direct expenses), and the part of it in goods still in stock is in the closing stock.
+Production is not *stock brought in*.
+
+### 8.4 The server
+`models/BillOfMaterials.js` (items, scrap, other costs; one default per product, a unique index),
+`ProductionOrder.js` (materials planned / issued / back and what they cost, scrap, other costs, the
+cost); stock kinds `consumption`, `consumption_return`, `production_in`, `production_undo` (a reversal
+turns one into its pair). `services/productionService.js` (BOMs with their cost and the loop check;
+plan, issue, finish, cancel), routes under `/api/v1/erp/boms` and `/api/v1/erp/production`
+(`routes/erp.js`, `validators/production.js`); the `PRD/` numbers in `purchaseService.numberFor`.
+
+## 9. Tests
 
 `backend/src/tests/suite.test.js` (the list, a company's apps, early access, the module, the
 home numbers, nothing from another company), `inventory.test.js` (the ledger, the average, units,
@@ -414,7 +468,11 @@ documents posting themselves, expenses / receipts / contras / journals and their
 trial balance, profit & loss with stock and a balance sheet that balances, outstanding by bill and age,
 GSTR-1 / GSTR-3B / ITC, bank reconciliation, cancelling, opening differences, Tally, the module, another
 company), `e2e/erp-books.spec.js` (the day book, a receipt and an expense, ledgers and a bank book, the
-statements, outstanding, GST returns, a bank statement from a CSV, Tally, a phone), `e2e/erp-stock.spec.js` (Stock, an entry, godowns, the
+statements, outstanding, GST returns, a bank statement from a CSV, Tally, a phone), `manufacturing.test.js`
+(bills of materials, their cost, one default, never made from themselves; planning, issuing in parts,
+finishing with what was used, the scrap and other costs; the stock and the books after it; finishing in
+one go; cancelling and undoing; a batch; the module; another company), `e2e/erp-make.spec.js` (a BOM
+typed in, production planned, issued in part and finished, the stock ledger, undone, a phone), `e2e/erp-stock.spec.js` (Stock, an entry, godowns, the
 ledger with undo and its spreadsheet, reports, labels, a phone), `backend/e2e/erp.spec.js` (the grid, early access
 from the platform, Settings → Apps, the ERP's home on a computer and a phone), the Hindi page
 check (`e2e/texts.spec.js`: the ERP's pages and the Apps tab).

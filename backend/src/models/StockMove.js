@@ -13,7 +13,9 @@ const STOCK_MOVE_KINDS = Object.freeze([
   'sale', 'sale_return', // a dispatched order, and stock coming back when it is undone
   'receipt', 'purchase_return', // goods received from a supplier (1C)
   'challan_out', 'challan_in', // sent on a delivery challan, and back on it (1D)
-  'production_in', 'consumption', // made, and raw material used (1F)
+  'production_in', 'consumption', // made (and its scrap), and raw material used (1F, D162)
+  'consumption_return', // raw material left over, back from making (D162)
+  'production_undo', // what was made, out again: its production order undone (D162)
   'reconcile', // stock changed while ERP was off, brought into the ledger
   'revalue', // no quantity: stock that had no cost gets one (its buying rate, given for the first time)
 ]);

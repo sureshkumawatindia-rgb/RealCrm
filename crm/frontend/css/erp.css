@@ -1362,3 +1362,139 @@ small.is-out,
     flex: 1 1 auto;
   }
 }
+
+/* ===== ERP manufacturing (D162; js/erp-make.js, erp-bom.js, erp-production.js) ===== */
+/* A quantity with its unit beside it */
+.mf-qty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.mf-qty input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.mf-qty .buy-unit {
+  flex: none;
+}
+/* The default tick beside "It makes" */
+.mf-check-field {
+  display: flex;
+  align-items: flex-end;
+}
+.mf-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+}
+.mf-check input {
+  width: auto;
+  margin: 0;
+}
+/* Scrap: optional, folded */
+.mf-fold {
+  margin: 4px 0 14px;
+  padding: 0 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+}
+.mf-fold > summary {
+  padding: 10px 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.mf-fold[open] > summary {
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border-soft);
+}
+/* Other costs: a name and an amount on each row */
+.mf-costs {
+  margin-bottom: 12px;
+}
+.mf-cost-rows {
+  display: grid;
+  gap: 8px;
+}
+.mf-cost-rows:not(:empty) {
+  margin-bottom: 8px;
+}
+.mf-cost-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 150px) auto;
+  gap: 8px;
+  align-items: center;
+}
+.mf-cost-row input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.mf-cost-row input[data-cost-amount] {
+  text-align: right;
+}
+/* The cost of making: the cost per unit stands out */
+.mf-cost .mf-cost__unit {
+  border-top: 0;
+  padding-top: 0;
+  color: var(--text);
+}
+/* The production page's four numbers, above its list */
+.mf-kpis {
+  margin-bottom: 16px;
+}
+/* A material's quantity with its unit */
+.buy-lines td.mf-qty-cell {
+  width: 150px;
+}
+/* An order being finished */
+.mf-finish {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
+}
+.mf-finish .data-actions,
+#piForm .data-actions {
+  margin: 4px 0 12px;
+}
+.mf-materials td.num input {
+  max-width: 110px;
+  margin-left: auto;
+}
+.mf-notes {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mf-orders {
+  margin-bottom: 12px;
+}
+@media (max-width: 640px) {
+  .mf-cost-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 110px) auto;
+  }
+  .mf-check-field {
+    align-items: center;
+  }
+  .mf-materials td.num input {
+    max-width: none;
+    margin-left: 0;
+  }
+  .buy-lines td.mf-qty-cell {
+    width: auto;
+  }
+}

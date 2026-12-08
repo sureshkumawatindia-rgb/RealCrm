@@ -3421,6 +3421,9 @@ const PAGE_MODULES = {
   "erp-outstanding.html": "books",
   "erp-gst.html": "books",
   "erp-bank.html": "books",
+  // D162: ERP's manufacturing, with the Manufacturing module.
+  "erp-bom.html": "manufacturing",
+  "erp-production.html": "manufacturing",
 };
 
 // The unread WhatsApp messages next to "Inbox" in the sidebar.
@@ -3651,6 +3654,8 @@ const NAV_KEYS = {
   "erp-outstanding.html": "nav.erpOutstanding",
   "erp-gst.html": "nav.erpGst",
   "erp-bank.html": "nav.erpBank",
+  "erp-bom.html": "nav.erpBom", // D162
+  "erp-production.html": "nav.erpProduction",
 };
 function translateSidebar() {
   if (crmI18n.language() === "en" && !crmI18n.usesTypeWords()) return;

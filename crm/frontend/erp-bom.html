@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Theme and language before the page is drawn (CP5) -->
+    <script src="js/boot.js"></script>
+    <title>Bills of materials | agreem360</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="icon" type="image/png" href="./img/icons/icon-192.png" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/reports.css" />
+    <link rel="stylesheet" href="./css/erp.css" />
+  </head>
+  <body data-app="erp" data-app-name="ERP">
+    <!-- agreem360 ERP → Bills of materials (D162; docs/ERP.md section 8, js/erp-bom.js): what it takes to make a product — raw material, scrap, other costs — and its cost per unit. -->
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="mark"><img src="./img/icons/icon-192.png" alt="logo" /></span><span>agreem360</span>
+        </div>
+        <nav class="nav-group">
+          <a href="erp.html" class="nav-item"><i class="fa-solid fa-gauge"></i> ERP home</a>
+          <div class="nav-parent" data-group="erpSell">
+            <i class="fa-solid fa-cash-register"></i>
+            <span>Sales</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpSell">
+            <a href="erp-counter.html" class="nav-item"><i class="fa-solid fa-cash-register"></i> Counter bill</a>
+            <a href="erp-challans.html" class="nav-item"><i class="fa-solid fa-truck-ramp-box"></i> Delivery challans</a>
+            <a href="erp-returns.html" class="nav-item"><i class="fa-solid fa-rotate-left"></i> Sales returns</a>
+            <a href="erp-price-lists.html" class="nav-item"><i class="fa-solid fa-tags"></i> Price lists</a>
+            <a href="Quotations.html" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Quotations</a>
+            <a href="Orders.html" class="nav-item"><i class="fa-solid fa-truck-fast"></i> Orders</a>
+          </div>
+          <div class="nav-parent" data-group="erpBuy">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Purchase</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpBuy">
+            <a href="erp-suppliers.html" class="nav-item"><i class="fa-solid fa-truck-field"></i> Suppliers</a>
+            <a href="erp-purchase-orders.html" class="nav-item"><i class="fa-solid fa-file-signature"></i> Purchase orders</a>
+            <a href="erp-grn.html" class="nav-item"><i class="fa-solid fa-dolly"></i> Goods received</a>
+            <a href="erp-bills.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Purchase bills</a>
+          </div>
+          <div class="nav-parent" data-group="erpStock">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>Stock</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpStock">
+            <a href="erp-stock.html" class="nav-item"><i class="fa-solid fa-boxes-stacked"></i> Stock</a>
+            <a href="erp-moves.html" class="nav-item"><i class="fa-solid fa-list-ol"></i> Stock ledger</a>
+            <a href="erp-godowns.html" class="nav-item"><i class="fa-solid fa-warehouse"></i> Godowns</a>
+            <a href="erp-reports.html" class="nav-item"><i class="fa-solid fa-chart-column"></i> Stock reports</a>
+          </div>
+          <div class="nav-parent" data-group="erpMake">
+            <i class="fa-solid fa-industry"></i>
+            <span>Manufacturing</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpMake">
+            <a href="erp-bom.html" class="nav-item active"><i class="fa-solid fa-sitemap"></i> Bills of materials</a>
+            <a href="erp-production.html" class="nav-item"><i class="fa-solid fa-gears"></i> Production</a>
+          </div>
+          <div class="nav-parent" data-group="erpBooks">
+            <i class="fa-solid fa-book"></i>
+            <span>Accounts</span>
+            <i class="fa-solid fa-chevron-down chevron"></i>
+          </div>
+          <div class="nav-submenu" data-submenu="erpBooks">
+            <a href="erp-vouchers.html" class="nav-item"><i class="fa-solid fa-book-open"></i> Day book</a>
+            <a href="erp-ledgers.html" class="nav-item"><i class="fa-solid fa-list-ul"></i> Ledgers</a>
+            <a href="erp-statements.html" class="nav-item"><i class="fa-solid fa-scale-balanced"></i> Financial statements</a>
+            <a href="erp-outstanding.html" class="nav-item"><i class="fa-solid fa-hourglass-half"></i> Outstanding</a>
+            <a href="erp-gst.html" class="nav-item"><i class="fa-solid fa-receipt"></i> GST returns</a>
+            <a href="erp-bank.html" class="nav-item"><i class="fa-solid fa-building-columns"></i> Bank reconciliation</a>
+          </div>
+          <a href="./Products.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Products</a>
+          <a href="./Settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="sidebar-user">
+            <img id="sidebar-user-avatar" src="" alt="" onerror="this.style.display = 'none'" />
+            <div>
+              <div class="sidebar-user-name" id="sidebar-user-name"></div>
+              <div class="sidebar-user-email" id="sidebar-user-email"></div>
+            </div>
+          </div>
+          <a href="#" class="logout-link" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</a>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <button id="menu-toggle" class="icon-btn" style="display: none" type="button" aria-label="Open navigation" data-i18n-aria-label="leads.open-navigation"><i class="fa-solid fa-bars"></i></button>
+            <h2 data-i18n="nav.erpBom">Bills of materials</h2>
+          </div>
+        </header>
+
+        <div class="page">
+          <div class="erp-toolbar">
+            <div class="erp-filters">
+              <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="bmQ" placeholder="Search a product or name" data-i18n-placeholder="erp.mf.bom.search" aria-label="Search a product or name" data-i18n-aria-label="erp.mf.bom.search" /></div>
+              <select class="filter" id="bmShow" aria-label="Show" data-i18n-aria-label="deliv.show">
+                <option value="active" data-i18n="erp.mf.bom.inUse">In use</option>
+                <option value="archived" data-i18n="erp.mf.bom.archivedList">Archived</option>
+              </select>
+            </div>
+            <div class="erp-toolbar__right">
+              <button class="btn btn-primary" id="bmAdd" type="button"><i class="fa-solid fa-plus"></i> <span data-i18n="erp.mf.bom.new">New bill of materials</span></button>
+            </div>
+          </div>
+          <p class="bk-hint" data-i18n="erp.mf.bom.intro">What it takes to make a product: its raw material, the scrap it leaves and the other costs (labour, power, job work). Production is planned from it, and it shows what one piece costs at today's stock costs.</p>
+          <div class="panel">
+            <div class="report-table erp-click-table" id="bmTable"><p class="erp-empty"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="bulkbar.loading">Loading…</span></p></div>
+            <div class="data-actions erp-more"><button data-i18n="list.more" class="btn btn-outline" id="bmMore" type="button" hidden>Show more</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="bmModal">
+      <div class="modal modal--doc" role="dialog" aria-modal="true" aria-labelledby="bmFormTitle">
+        <form id="bmForm" novalidate>
+          <div class="modal-head"><h3 id="bmFormTitle" data-i18n="erp.mf.bom.new">New bill of materials</h3><button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button></div>
+          <div class="modal-body">
+            <div class="field-row">
+              <div class="field ee-product"><label for="bmProduct" data-i18n="erp.mf.bom.product">Product it makes</label><input id="bmProduct" type="search" autocomplete="off" placeholder="Name, SKU or barcode" data-i18n-placeholder="erp.mf.productPh" /><ul class="ee-suggest" id="bmProductList" role="listbox" hidden></ul><small class="settings-hint" id="bmProductHint"></small></div>
+              <div class="field"><label for="bmName" data-i18n="erp.mf.bom.name">Name (e.g. Standard)</label><input id="bmName" type="text" maxlength="60" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="bmOutput" data-i18n="erp.mf.bom.makes">It makes</label><div class="mf-qty"><input id="bmOutput" type="number" min="0" step="any" inputmode="decimal" value="1" /><span class="buy-unit" id="bmOutputUnit"></span></div></div>
+              <div class="field mf-check-field" id="bmDefaultRow"><label class="mf-check"><input id="bmDefault" type="checkbox" /> <span data-i18n="erp.mf.bom.useDefault">Use this one when planning (the default)</span></label></div>
+            </div>
+            <h4 class="erp-item-h" data-i18n="erp.mf.rawMaterial">Raw material</h4>
+            <div class="buy-lines__add">
+              <div class="ee-product buy-pick"><input id="bmPick" type="search" autocomplete="off" placeholder="Add a material: name, SKU or barcode" data-i18n-placeholder="erp.mf.addMaterial" aria-label="Add a material: name, SKU or barcode" data-i18n-aria-label="erp.mf.addMaterial" /><ul class="ee-suggest" id="bmPickList" role="listbox" hidden></ul></div>
+            </div>
+            <div id="bmLines"></div>
+            <details class="mf-fold" id="bmScrapBox">
+              <summary data-i18n="erp.mf.bom.scrapFold">Scrap or by-products (optional)</summary>
+              <p class="bk-hint" data-i18n="erp.mf.bom.scrapHint">What is left that you keep or sell — steel offcuts, sawdust. It goes into stock at its value, and that value comes off the cost.</p>
+              <div class="buy-lines__add">
+                <div class="ee-product buy-pick"><input id="bmScrapPick" type="search" autocomplete="off" placeholder="Add scrap: name, SKU or barcode" data-i18n-placeholder="erp.mf.addScrap" aria-label="Add scrap: name, SKU or barcode" data-i18n-aria-label="erp.mf.addScrap" /><ul class="ee-suggest" id="bmScrapPickList" role="listbox" hidden></ul></div>
+              </div>
+              <div id="bmScrapLines"></div>
+            </details>
+            <h4 class="erp-item-h" data-i18n="erp.mf.otherCosts">Other costs</h4>
+            <p class="bk-hint" data-i18n="erp.mf.bom.otherHint">Labour, power, job work, packing — for the quantity it makes.</p>
+            <div id="bmCosts" class="mf-costs"></div>
+            <div id="bmCost"></div>
+            <div class="field"><label for="bmNotes" data-i18n="erp.sup.notes">Note</label><textarea id="bmNotes" rows="2" maxlength="1000"></textarea></div>
+            <p class="form-error" id="bmError" role="alert" hidden></p>
+          </div>
+          <div class="modal-foot">
+            <button data-i18n="common.cancel" class="btn btn-outline" type="button" data-close>Cancel</button>
+            <button data-i18n="common.save" class="btn btn-primary" type="submit" id="bmSave">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="bmWin">
+      <div class="modal modal--doc" role="dialog" aria-modal="true" aria-labelledby="bmWinTitle">
+        <div class="modal-head">
+          <div><h3 id="bmWinTitle"></h3><p class="modal-subtitle erp-item-facts" id="bmWinFacts"></p></div>
+          <button class="icon-btn" type="button" data-close aria-label="Close" data-i18n-aria-label="common.close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" id="bmWinBody"></div>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <script src="js/app.js"></script>
+    <script src="js/erp-entry.js"></script>
+    <script src="js/erp-doc.js"></script>
+    <script src="js/erp-make.js"></script>
+    <script src="js/erp-bom.js"></script>
+  </body>
+</html>

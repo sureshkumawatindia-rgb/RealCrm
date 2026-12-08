@@ -34,7 +34,7 @@ describe('The product list', () => {
       if (product.status !== 'coming') expect(fs.existsSync(path.join(FRONTEND, product.home))).toBe(true);
     }
     expect(APP_IDS).not.toContain('crm');
-    expect(PRODUCTS.find((p) => p.id === 'erp')).toMatchObject({ status: 'beta', home: 'erp.html', modules: ['erp', 'inventory', 'purchase', 'sales', 'books'] });
+    expect(PRODUCTS.find((p) => p.id === 'erp')).toMatchObject({ status: 'beta', home: 'erp.html', modules: ['erp', 'inventory', 'purchase', 'sales', 'books', 'manufacturing'] });
   });
 
   it('gives each product\'s modules to the permissions, never to the pages a company may hide', () => {

@@ -320,7 +320,8 @@ async function issueForOrder(order, session) {
 
 const OPPOSITE = {
   opening: 'adjust_out', adjust_in: 'adjust_out', adjust_out: 'adjust_in', transfer_in: 'transfer_out', transfer_out: 'transfer_in',
-  sale: 'sale_return', sale_return: 'sale', receipt: 'purchase_return', purchase_return: 'receipt', production_in: 'consumption', consumption: 'production_in',
+  sale: 'sale_return', sale_return: 'sale', receipt: 'purchase_return', purchase_return: 'receipt',
+  production_in: 'production_undo', production_undo: 'production_in', consumption: 'consumption_return', consumption_return: 'consumption', // D162
   challan_out: 'challan_in', challan_in: 'challan_out',
   reconcile: 'reconcile',
 };

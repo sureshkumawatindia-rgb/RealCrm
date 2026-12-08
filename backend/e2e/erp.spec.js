@@ -78,7 +78,7 @@ test.describe.serial('agreem360 apps and the ERP', () => {
     await expect(page.locator('#erpBody .stat-card')).toHaveCount(6); // with money to pay (D158)
     await expect(page.locator('.erp-list').first()).toContainText('Dye red');
     await expect(page.locator('#erpBody')).toContainText('Out of stock');
-    await expect(page.locator('.erp-next__list li')).toHaveCount(1); // manufacturing (stock came in D157, purchase in D158, sales in D159, accounts in D160)
+    await expect(page.locator('.erp-next')).toHaveCount(0); // every feature of Phase 1 is built (manufacturing came last, D162)
     // In the ERP the grid marks the ERP as the app this page belongs to.
     await page.locator('#crmAppsBtn').click();
     await expect(page.locator('#crmAppsPanel .crm-apps__tile.is-here')).toContainText('ERP');

@@ -11,6 +11,7 @@ const books = require('../services/booksService');
 const bookReports = require('../services/booksReportsService');
 const gstReturns = require('../services/gstReturnsService');
 const bankRec = require('../services/bankRecService');
+const production = require('../services/productionService');
 const { requireApp } = require('../services/suiteService');
 const { authenticate } = require('../middleware/auth');
 const { requirePermission, requireRole } = require('../middleware/permissions');
@@ -22,6 +23,7 @@ const schemas = require('../validators/erp');
 const p = require('../validators/purchase');
 const s = require('../validators/sales');
 const b = require('../validators/books');
+const m = require('../validators/production');
 
 // agreem360 ERP (Phase 1 of docs/SUITE_10_PHASES_PLAN.md; D156, D157; docs/ERP.md): only for a
 // company that turned ERP on (Settings → Apps). Its home needs the ERP module; its stock (godowns,
@@ -31,13 +33,16 @@ const b = require('../validators/books');
 // order), delete = cancel a goods receipt, bill, debit note or payment. Sales (D159: the counter bill,
 // delivery challans, sales returns, price lists) the Sales module: delete = cancel a challan. Accounts
 // (D160: ledgers, vouchers, expenses, the statements, GST summaries, bank reconciliation) the ERP
-// accounts module (books): delete = cancel a voucher entered by hand.
+// accounts module (books): delete = cancel a voucher entered by hand. Manufacturing (D162: bills of
+// materials, production orders) the Manufacturing module: create = plan, issue raw material and finish;
+// edit = change or archive a BOM; delete = cancel a production order (a finished one: undo it).
 const router = express.Router();
 router.use(authenticate, requireApp('erp'));
 const can = (action) => requirePermission('inventory', action);
 const buy = (action) => requirePermission('purchase', action);
 const sell = (action) => requirePermission('sales', action);
 const keep = (action) => requirePermission('books', action);
+const make = (action) => requirePermission('manufacturing', action);
 const send = (res, data) => res.json({ success: true, data });
 const made = (res, data) => res.status(201).json({ success: true, data });
 
@@ -190,5 +195,19 @@ router.post('/books/bank/lines/:id/match', keep('edit'), validate({ params: idPa
 router.post('/books/bank/lines/:id/unmatch', keep('edit'), validate({ params: idParams }), async (req, res) => send(res, await bankRec.setState(req, req.valid.params.id, 'open')));
 router.post('/books/bank/lines/:id/ignore', keep('edit'), validate({ params: idParams }), async (req, res) => send(res, await bankRec.setState(req, req.valid.params.id, 'ignored')));
 router.post('/books/bank/lines/:id/voucher', keep('create'), idempotency, validate({ params: idParams, body: b.bankVoucher }), async (req, res) => made(res, await bankRec.voucherFor(req, req.valid.params.id, req.body)));
+
+// --- manufacturing (D162) ---
+router.get('/production/context', make('view'), async (req, res) => send(res, await production.context(req)));
+router.get('/production/products', make('view'), validate({ query: m.products }), async (req, res) => send(res, await production.products(req, req.valid.query)));
+router.get('/boms', make('view'), validate({ query: m.bomList }), async (req, res) => send(res, await production.listBoms(req, req.valid.query)));
+router.post('/boms', make('create'), idempotency, validate({ body: m.bomCreate }), async (req, res) => made(res, await production.createBom(req, req.body)));
+router.get('/boms/:id', make('view'), validate({ params: idParams }), async (req, res) => send(res, await production.getBom(req, req.valid.params.id)));
+router.patch('/boms/:id', make('edit'), validate({ params: idParams, body: m.bomUpdate }), async (req, res) => send(res, await production.updateBom(req, req.valid.params.id, req.body)));
+router.get('/production', make('view'), validate({ query: m.orderList }), async (req, res) => send(res, await production.listOrders(req, req.valid.query)));
+router.post('/production', make('create'), idempotency, validate({ body: m.orderCreate }), async (req, res) => made(res, await production.createOrder(req, req.body)));
+router.get('/production/:id', make('view'), validate({ params: idParams }), async (req, res) => send(res, await production.getOrder(req, req.valid.params.id)));
+router.post('/production/:id/issue', make('create'), idempotency, validate({ params: idParams, body: m.issue }), async (req, res) => send(res, await production.issue(req, req.valid.params.id, req.body)));
+router.post('/production/:id/finish', make('create'), idempotency, validate({ params: idParams, body: m.finish }), async (req, res) => send(res, await production.finish(req, req.valid.params.id, req.body)));
+router.post('/production/:id/cancel', make('delete'), validate({ params: idParams, body: m.reason }), async (req, res) => send(res, await production.cancel(req, req.valid.params.id, req.body)));
 
 module.exports = router;

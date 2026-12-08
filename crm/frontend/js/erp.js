@@ -13,11 +13,10 @@
   const plural = (n, key) => t(`${key}.${n === 1 ? "one" : "many"}`, { n: count(n) });
   const day = (iso) => new Date(iso).toLocaleDateString(crmI18n.locale(), { day: "numeric", month: "short" });
   const kpi = (label, value, sub = "", cls = "") => `<div class="stat-card ${cls}"><div class="label">${escapeHtml(label)}</div><div class="value">${escapeHtml(String(value))}</div><div class="report-note">${escapeHtml(sub)}</div></div>`;
-  // What the next checkpoint of Phase 1 brings (1F) (stock came in 1B, D157; purchase in 1C, D158;
-  // sales in 1D, D159; accounts in 1E, D160).
-  const NEXT = [
-    ["manufacturing", "fa-industry"],
-  ];
+  // What the next checkpoint of Phase 1 brings: nothing more — stock came in 1B (D157), purchase in 1C
+  // (D158), sales in 1D (D159), accounts in 1E (D160) and manufacturing in 1F (D162); 1G makes it ready
+  // to ship. The panel shows again when a checkpoint adds a line here.
+  const NEXT = [];
   const BUCKETS = ["0-30", "31-60", "60+"];
   const PAY_BUCKETS = ["not_due", "1-30", "31-60", "60+"];
 
@@ -114,7 +113,7 @@
         ${payablesHtml(data)}
         ${stockHtml(data)}
         ${invoicesHtml(data)}
-        ${nextHtml()}
+        ${NEXT.length ? nextHtml() : ""}
       </div>`;
   }
 
