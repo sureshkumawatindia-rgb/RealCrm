@@ -34,10 +34,37 @@
     ["accounts.html", "accounts", "fa-building", 1],
     ["Settings.html", "settings", "fa-gear", 3],
   ];
+  // agreem360 ERP's pages (1G, D163): in the help centre while the company has ERP on. A fifth
+  // part names the page when it is not in the menu.
+  const ERP_TOPICS = [
+    ["erp.html", "erpHome", "fa-gauge", 3],
+    ["erp-counter.html", "erpCounter", "fa-cash-register", 3],
+    ["erp-challans.html", "erpChallans", "fa-truck-ramp-box", 2],
+    ["erp-returns.html", "erpReturns", "fa-rotate-left", 2],
+    ["erp-price-lists.html", "erpPriceLists", "fa-tags", 2],
+    ["erp-suppliers.html", "erpSuppliers", "fa-truck-field", 2],
+    ["erp-purchase-orders.html", "erpPurchaseOrders", "fa-file-signature", 2],
+    ["erp-grn.html", "erpGrn", "fa-dolly", 2],
+    ["erp-bills.html", "erpBills", "fa-file-invoice-dollar", 3],
+    ["erp-stock.html", "erpStock", "fa-boxes-stacked", 3],
+    ["erp-moves.html", "erpMoves", "fa-list-ol", 2],
+    ["erp-godowns.html", "erpGodowns", "fa-warehouse", 2],
+    ["erp-reports.html", "erpReports", "fa-chart-column", 2],
+    ["erp-labels.html", "erpLabels", "fa-barcode", 2, "nav.erpLabels"],
+    ["erp-bom.html", "erpBom", "fa-sitemap", 2],
+    ["erp-production.html", "erpProduction", "fa-gears", 3],
+    ["erp-vouchers.html", "erpVouchers", "fa-book-open", 3],
+    ["erp-ledgers.html", "erpLedgers", "fa-list-ul", 2],
+    ["erp-statements.html", "erpStatements", "fa-scale-balanced", 2],
+    ["erp-outstanding.html", "erpOutstanding", "fa-hourglass-half", 2],
+    ["erp-gst.html", "erpGst", "fa-receipt", 2],
+    ["erp-bank.html", "erpBank", "fa-building-columns", 3],
+  ];
+  const erpOn = () => (getCompanyInfo()?.apps || []).includes("erp");
   const FAQ = ["whatsapp", "import", "quotation", "payment", "leadSources", "team", "hindi", "phone", "offline", "plan", "data", "customerData", "status"];
 
-  const topicOf = (page) => TOPICS.find(([file]) => file.toLowerCase() === page);
-  const titleOf = ([file]) => t(NAV_KEYS[file.toLowerCase()]);
+  const topicOf = (page) => [...TOPICS, ...ERP_TOPICS].find(([file]) => file.toLowerCase() === page);
+  const titleOf = ([file, , , , key]) => t(key || NAV_KEYS[file.toLowerCase()]);
   const pointsHtml = ([, topic, , count]) =>
     `<ol class="help-points">${Array.from({ length: count }, (_, index) => `<li>${escapeHtml(t(`help.${topic}.p${index + 1}`))}</li>`).join("")}</ol>`;
 
@@ -124,7 +151,7 @@
         <summary>${escapeHtml(t(`help.faq.${id}.q`))}</summary>
         <p>${escapeHtml(t(`help.faq.${id}.a`))}</p>
       </details>`).join("");
-    $("helpTopics").innerHTML = TOPICS.map((topic) => {
+    const topicsHtml = (list) => list.map((topic) => {
       const [file, id, icon] = topic;
       return `
       <details class="help-item" id="topic-${id}">
@@ -134,6 +161,12 @@
         <a class="help-open-page" href="${encodeURI(file)}">${escapeHtml(t("help.openPage", { page: titleOf(topic) }))} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       </details>`;
     }).join("");
+    $("helpTopics").innerHTML = topicsHtml(TOPICS);
+    // ERP's pages, for a company that has ERP on.
+    if (erpOn() && $("helpErp")) {
+      $("helpErpTopics").innerHTML = topicsHtml(ERP_TOPICS);
+      $("helpErp").hidden = false;
+    }
     $("helpStart").hidden = !isOrgManager();
 
     support().then((info) => {

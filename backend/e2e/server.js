@@ -35,7 +35,7 @@ const fromBackend = (file) => require(path.join(BACKEND, file)); // eslint-disab
     RATE_LIMIT_API_PER_MINUTE: '100000',
     RATE_LIMIT_AUTH_PER_MINUTE: '100000',
     // The platform admin page's own admins in the help, data trust, reliability, ERP, stock, purchase, sales, accounts and manufacturing tests (D118, D120, D151, D156–D160, D162).
-    PLATFORM_ADMIN_EMAILS: 'admin@help.test,admin@trust.test,admin@status.test,admin-again@status.test,admin@erp.test,admin-again@erp.test,admin@stock.test,admin-again@stock.test,admin@purchase.test,admin-again@purchase.test,admin@sales.test,admin-again@sales.test,admin@books.test,admin-again@books.test,admin@make.test,admin-again@make.test',
+    PLATFORM_ADMIN_EMAILS: 'admin@help.test,admin@trust.test,admin@status.test,admin-again@status.test,admin@erp.test,admin-again@erp.test,admin@stock.test,admin-again@stock.test,admin@purchase.test,admin-again@purchase.test,admin@sales.test,admin-again@sales.test,admin@books.test,admin-again@books.test,admin@make.test,admin-again@make.test,admin@ship.test,admin-again@ship.test',
     R2_ENDPOINT: s3.endpoint,
     R2_ACCESS_KEY_ID: s3.accessKeyId,
     R2_SECRET_ACCESS_KEY: s3.secretAccessKey,

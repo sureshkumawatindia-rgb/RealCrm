@@ -1185,6 +1185,38 @@ html.i18n-pending body {
   margin: 12px auto 22px;
   color: var(--muted);
 }
+/* A product's draft plans (1G, D163): on the page only with ?prices=draft */
+.lp-draft {
+  margin-top: 32px;
+}
+.lp-draft-note {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.lp-draft .lp-plans {
+  max-width: 980px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.lp-badge-draft {
+  background: var(--brand-light);
+  color: var(--ink);
+}
+.lp-plan-for {
+  margin: 8px 0 0;
+  min-height: 2.9em; /* two lines, so the prices line up */
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+@media (max-width: 480px) {
+  .lp-plan-for {
+    min-height: 0; /* one card a row: nothing to line up */
+  }
+}
 
 /* --- smaller screens --- */
 /* A small laptop: Home (D161) keeps only its icon, so the products still fit; the word stays for

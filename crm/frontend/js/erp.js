@@ -2,8 +2,8 @@
  * erp.js — agreem360 ERP's home (D156; Phase 1 of docs/SUITE_10_PHASES_PLAN.md; docs/ERP.md): the
  * whole company's sales today and this month (GST tax invoices less credit notes, and orders
  * booked), money still to come in by age, money to pay suppliers by how late it is (D158), stock,
- * the latest invoices (GET /erp/summary), and what
- * comes next in early access. ERP must be on for the company (Settings → Apps) and the member needs
+ * the latest invoices (GET /erp/summary), what
+ * comes next in early access, and for owners and admins a sample company to try it (D163). ERP must be on for the company (Settings → Apps) and the member needs
  * its module; otherwise the page says so and how to get it.
  */
 (function erpHome() {
@@ -100,7 +100,25 @@
     </div>`;
   }
 
-  function render(data, app) {
+  // Try ERP with a sample company (1G, D163): owners and admins pick a kind of business — the ten of the
+  // website — and move into a company of its own filled the way that business works, so nothing
+  // touches this company's stock, books or GST bills. The band on every page leads back.
+  const SAMPLE_KINDS = ["manufacturing", "trading", "retail", "pharma", "food", "textile", "engineering", "chemicals", "construction", "jewellery"];
+  function sampleHtml() {
+    return `<div class="panel erp-sample">
+      <div class="panel-head"><h3>${escapeHtml(t("erp.sample.title"))}</h3></div>
+      <p>${escapeHtml(t("erp.sample.text"))}</p>
+      <div class="erp-sample__row">
+        <label>${escapeHtml(t("erp.sample.kind"))}
+          <select class="filter" id="erpSampleKind">${SAMPLE_KINDS.map((kind) => `<option value="${kind}">${escapeHtml(t(`lp.prod.erp.field.${kind}.name`))}</option>`).join("")}</select>
+        </label>
+        <button class="btn btn-primary" type="button" id="erpSampleOpen"><i class="fa-solid fa-flask" aria-hidden="true"></i> <span>${escapeHtml(t("erp.sample.open"))}</span></button>
+      </div>
+      <p class="erp-sample__note" id="erpSampleNote" hidden></p>
+    </div>`;
+  }
+
+  function render(data, app, me) {
     $("erpEarly").hidden = app?.status !== "beta";
     $("erpUpdated").textContent = [
       app?.freeDaysLeft != null ? (app.freeDaysLeft > 0 ? plural(app.freeDaysLeft, "apps.freeLeft") : t("apps.freeOver")) : "",
@@ -114,8 +132,59 @@
         ${stockHtml(data)}
         ${invoicesHtml(data)}
         ${NEXT.length ? nextHtml() : ""}
+        ${isOrgManager() && me?.organization && !me.organization.sample ? sampleHtml() : ""}
       </div>`;
   }
+
+  async function switchTo(button, request) {
+    button.disabled = true;
+    try {
+      crmEnterCompany(await request(), "erp.html");
+      return true;
+    } catch (error) {
+      button.disabled = false;
+      throw error;
+    }
+  }
+
+  async function openSample(button) {
+    const note = $("erpSampleNote");
+    const label = button.querySelector("span");
+    note.hidden = true;
+    label.textContent = t("erp.sample.busy");
+    try {
+      await switchTo(button, () => crmApi("/suite/erp/sample", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: $("erpSampleKind").value }),
+      }));
+    } catch (error) {
+      label.textContent = t("erp.sample.open");
+      // One sample at a time: the one they have opens again, or is deleted from inside it.
+      const id = error.code === "SAMPLE_EXISTS" ? error.errors?.find((e) => e.field === "organizationId")?.message : "";
+      if (!id) {
+        showToast(apiErrorMessage(error, t("erp.sample.failed")), "error");
+        return;
+      }
+      note.innerHTML = `<span>${escapeHtml(t("erp.sample.exists"))}</span> <button class="btn btn-outline" type="button" data-sample-id="${escapeHtml(id)}">${escapeHtml(t("erp.sample.openExisting"))}</button>`;
+      note.hidden = false;
+    }
+  }
+
+  $("erpBody").addEventListener("click", (event) => {
+    const open = event.target.closest("#erpSampleOpen");
+    if (open) {
+      openSample(open);
+      return;
+    }
+    const existing = event.target.closest("[data-sample-id]");
+    if (!existing) return;
+    switchTo(existing, () => crmApi("/auth/switch-organization", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ organizationId: existing.dataset.sampleId }),
+    })).catch((error) => showToast(apiErrorMessage(error, t("set2.couldn-t-switch-company")), "error"));
+  });
 
   // ERP off for the company, or not this member's: say so, and how to get it.
   function blocked(error) {
@@ -133,8 +202,8 @@
   async function load() {
     $("erpRefresh").disabled = true;
     try {
-      const [data, apps] = await Promise.all([crmApi("/erp/summary"), crmApi("/suite").catch(() => [])]);
-      render(data, apps.find((a) => a.id === "erp"));
+      const [data, apps, me] = await Promise.all([crmApi("/erp/summary"), crmApi("/suite").catch(() => []), crmApi("/auth/me").catch(() => null)]);
+      render(data, apps.find((a) => a.id === "erp"), me);
     } catch (error) {
       if (error.status === 403) blocked(error);
       else $("erpBody").innerHTML = `<div class="panel"><p class="erp-empty">${escapeHtml(apiErrorMessage(error, t("erp.loadFailed")))}</p></div>`;

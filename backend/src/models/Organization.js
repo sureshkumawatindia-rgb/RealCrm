@@ -31,6 +31,14 @@ const organizationSchema = new mongoose.Schema(
       },
       early: { type: [{ type: String, enum: APP_IDS }], default: undefined },
     },
+    // An ERP sample company (1G, D163; services/sampleCompanyService.js): made-up data for one kind of
+    // business (constants/erpSamples.js), made by an owner or admin of the company it came from.
+    sample: {
+      from: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization' },
+      kind: { type: String },
+      createdById: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+      at: { type: Date },
+    },
     industry: { type: String, trim: true },
     size: { type: String, trim: true },
     foundedYear: { type: Number },
@@ -195,6 +203,7 @@ const organizationSchema = new mongoose.Schema(
 
 // Organizations from before D66 get their code from migration 006; until then they have none.
 organizationSchema.index({ slug: 1 }, { unique: true, partialFilterExpression: { slug: { $type: 'string' } } });
+organizationSchema.index({ 'sample.from': 1 }, { partialFilterExpression: { 'sample.from': { $type: 'objectId' } } }); // D163
 
 // A new organization (or one saved before migration 006 ran) gets the first free code from its name.
 organizationSchema.pre('validate', async function assignWorkspaceCode() {

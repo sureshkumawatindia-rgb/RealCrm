@@ -235,7 +235,13 @@
     $("pScreensTitle").textContent = t("lp.prod.screensTitle", { name });
     $("pScreensText").textContent = t("lp.prod.screensText", { name });
     $("pPricingTitle").textContent = t("lp.prod.pricingTitle", { name });
-    $("pPricingText").textContent = t("lp.prod.pricingText", { name });
+    $("pPricingText").textContent = t(early ? "lp.prod.pricingTextEarly" : "lp.prod.pricingText", { name });
+    document.querySelectorAll("#p-screens .lp-soon, #p-pricing .lp-soon").forEach((tag) => {
+      tag.dataset.i18n = early ? "apps.early" : "lp.prod.comingSoon";
+      tag.textContent = t(tag.dataset.i18n);
+    });
+    drawShots(early, name);
+    drawDraftPlans(early, name);
     $("pFaqTitle").textContent = t("lp.prod.faqTitle", { name });
     $("pFaq").innerHTML = [1, 2, 3, 4]
       .map((n) => `<details>
@@ -245,7 +251,77 @@
       .join("");
     $("finalTitle").textContent = t("lp.prod.finalTitle");
     $("finalText").textContent = t("lp.prod.finalText");
-    document.title = field ? t("lp.prod.fieldTitle", { name, field }) : t("lp.prod.title", { name });
+    document.title = field ? t(early ? "lp.prod.fieldTitleEarly" : "lp.prod.fieldTitle", { name, field }) : t(early ? "lp.prod.titleEarly" : "lp.prod.title", { name });
+  }
+
+  // Real screens of a product in early access (1G, D163): ERP's are of a sample company's made-up data.
+  const SHOTS = { erp: ["home", "stock", "bom", "gst"] };
+  function drawShots(early, name) {
+    const shots = early ? SHOTS[productId] : null;
+    const section = $("p-screens");
+    section.classList.toggle("lp-soon-section", !shots);
+    section.classList.toggle("lp-screens", Boolean(shots));
+    section.setAttribute("aria-labelledby", shots ? "pShotsTitle" : "pScreensTitle");
+    $("pScreensSoon").hidden = Boolean(shots);
+    $("pShots").hidden = !shots;
+    if (!shots) return;
+    const key = (part) => `lp.prod.${productId}.${part}`;
+    $("pShotsTitle").textContent = t("lp.prod.shotsTitle", { name });
+    $("pShotsText").textContent = t(key("shotsText"));
+    $("pGallery").innerHTML = shots
+      .map((id) => `<figure>
+          <div class="lp-frame">
+            <div class="lp-frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <img src="img/landing/${productId}-${id}.webp" width="1280" height="800" loading="lazy" alt="${escapeText(t(key(`shot.${id}.alt`)))}" />
+          </div>
+          <figcaption><strong>${escapeText(t(key(`shot.${id}.title`)))}</strong> ${escapeText(t(key(`shot.${id}.text`)))}</figcaption>
+        </figure>`)
+      .join("");
+  }
+
+  // Draft plans of a product in early access (1G, D163): on the page only with ?prices=draft until
+  // the owner OKs them. A month's price before 18% GST; a year ≈ 5.33 months' price, as D125.
+  // Each plan has the first `parts` of the list.
+  const DRAFT_PLANS = {
+    erp: {
+      parts: ["stock", "sell", "buy", "gst", "challans", "books", "make"],
+      plans: [
+        { key: "shop", pricePaise: 99900, yearlyPaise: 529900, users: 3, godowns: 1, parts: 4 },
+        { key: "business", pricePaise: 249900, yearlyPaise: 1329900, users: 10, godowns: 5, parts: 6 },
+        { key: "factory", pricePaise: 499900, yearlyPaise: 2669900, users: 25, godowns: 0, parts: 7 },
+      ],
+    },
+  };
+  function drawDraftPlans(early, name) {
+    const draft = early && params.get("prices") === "draft" ? DRAFT_PLANS[productId] : null;
+    $("pDraft").hidden = !draft;
+    if (!draft) return;
+    const key = (part) => `lp.prod.${productId}.${part}`;
+    $("pDraftNote").textContent = t("lp.prod.draftNote", { name });
+    $("pDraftPlans").innerHTML = draft.plans
+      .map((plan) => {
+        const id = `draft-${plan.key}`;
+        const godowns = plan.godowns === 1 ? t("lp.prod.plan.godown") : plan.godowns ? t("lp.prod.plan.godowns", { n: plan.godowns }) : t("lp.prod.plan.godownsAny");
+        const parts = draft.parts.map((part, index) => {
+          const included = index < plan.parts;
+          return `<li class="${included ? "yes" : "no"}">${icon(included ? "check" : "dash")}<span>${escapeText(t(key(`part.${part}`)))}${included ? "" : `<span class="lp-sr">${escapeText(t("lp.notInPlan"))}</span>`}</span></li>`;
+        });
+        return `<article class="lp-plan" aria-labelledby="${id}">
+          <div class="lp-plan-head">
+            <h3 id="${id}">${escapeText(t(key(`plan.${plan.key}.name`)))}</h3>
+            <span class="lp-badge lp-badge-draft">${escapeText(t("lp.prod.draftBadge"))}</span>
+          </div>
+          <p class="lp-plan-for">${escapeText(t(key(`plan.${plan.key}.for`)))}</p>
+          <p class="lp-price">${rupees(plan.pricePaise)}<small>${escapeText(t("lp.perMonth"))}</small></p>
+          <p class="lp-gst">${escapeText(t("lp.prod.orYearly", { price: rupees(plan.yearlyPaise) }))}</p>
+          <ul>
+            <li>${escapeText(t("lp.prod.plan.users", { n: plan.users }))}</li>
+            <li>${escapeText(godowns)}</li>
+          </ul>
+          <ul class="lp-features">${parts.join("")}</ul>
+        </article>`;
+      })
+      .join("");
   }
 
   // What choosing this CRM type on the company form adds, card by card (only the ones it has).

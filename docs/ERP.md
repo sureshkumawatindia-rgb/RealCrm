@@ -11,7 +11,7 @@ checkpoint; what is built is marked with its decision number.
 | 1D | Sales in the ERP: delivery challans, returns, price lists, counter bill | **Built** (D159, 2026-11-16) |
 | 1E | Accounts: double entry, books, P&L, balance sheet, GST summaries, Tally | **Built** (D160, 2026-12-07) |
 | 1F | Manufacturing: bills of materials and production | **Built** (D162, 2026-12-08) |
-| 1G | Ship: Hindi, phones, help, sample data, browser tests, website page, prices | Next |
+| 1G | Ship: Hindi, phones, help, sample data, browser tests, website page, prices | **Built** (D163, 2026-12-19); prices are a draft for the owner's OK |
 
 ## 1. The agreem360 apps (D156)
 
@@ -450,7 +450,79 @@ turns one into its pair). `services/productionService.js` (BOMs with their cost 
 plan, issue, finish, cancel), routes under `/api/v1/erp/boms` and `/api/v1/erp/production`
 (`routes/erp.js`, `validators/production.js`); the `PRD/` numbers in `purchaseService.numberFor`.
 
-## 9. Tests
+## 9. Ready to ship (D163)
+
+ERP stays in **early access** for pilot companies (the owner's choice, 2026-12-08): a company gets it
+from the platform admin, as in section 1. The go-live Saturday, and the prices, are the owner's.
+
+### 9.1 Sample companies
+An owner or admin sees ERP filled before typing anything of their own: **Try ERP with a sample
+company** on the ERP's home, a kind of business (the website's ten), **Open the sample company**.
+It is a company of its own — "Rathore Steel Furniture (sample)" and so on — so the real company's
+stock, books and GST series are never touched, and nothing of the real company is copied into it.
+The person becomes its owner and moves into it, as a company switch does.
+
+| Kind | Sample company | Kind | Sample company |
+|---|---|---|---|
+| Manufacturing | Rathore Steel Furniture | Textile and garments | Surat Shirts & Co. |
+| Trading and distribution | Agarwal Traders | Engineering and auto parts | Precision Auto Components |
+| Retail and supermarkets | Sai Super Bazaar | Chemicals and plastics | Ganga Polymers |
+| Pharma and medical | Shree Ganesh Medical Agencies | Construction and real estate | Shivam Buildcon |
+| Food processing | Annapurna Namkeen Udyog | Jewellery | Shree Laxmi Jewellers |
+
+Each is filled the way that business works (`constants/erpSamples.js`): its own GSTIN, state and
+address; products with HSN codes and GST rates, with batches and expiry or serial numbers where that
+trade keeps them (pharma, food, engineering, jewellery); one or two godowns besides the main one; two
+suppliers and one or two customers; a purchase from order to goods in, the bill and its payment (in
+full or half), and an order still open; counter bills (cash, UPI, card or on credit) and, for the
+trader and the garment maker, a delivery challan; a bill of materials and production in the six
+that make things; an expense with GST. It is filled **through the API itself**, as a
+person would type it, so every rule, number series and posting applies (`services/sampleCompanyService.js`);
+if anything fails, the person is moved back and the half-made sample removed.
+
+A band on every page says it is a sample company, of which kind, and that the real company is not
+touched, with **Back to** *the company* and, for its owner, **Delete the sample company** (asked
+first; everything in it goes at once, and the person is back in their company). One sample at a time
+for each person: the same kind again opens the one there is; another kind asks them to delete it
+first (409 `SAMPLE_EXISTS`, with the way to open it). No sample is made from inside a sample.
+
+The server: `Organization.sample` {from, kind, createdById, at} (an index on `from`), `POST
+/suite/erp/sample` {kind} (owners and admins of a company that may use ERP; 201 with the new sign-in)
+and `POST /suite/erp/sample/delete` (its owner, from inside it); `/auth/me` gives `organization.sample`
+{kind, fromId, fromName}. The page: `js/erp.js` (the panel), `js/app.js` (`mountSampleBand`, and
+`crmEnterCompany` for the switch).
+
+### 9.2 Help
+The help centre lists ERP's 22 pages, each with its steps and a link to open it, while the company
+has ERP on (`js/help.js` `ERP_TOPICS`; English and Hindi).
+
+### 9.3 The three flows in a browser
+Purchase → goods in → bill → payment (`e2e/erp-purchase.spec.js`); order → dispatch → stock → tax
+invoice, with the invoice on the ERP's home and in the day book (`e2e/erp-ship.spec.js`); BOM →
+production → stock (`e2e/erp-make.spec.js`). `erp-ship.spec.js` also opens a sample company, goes
+back, opens the same one again and deletes it, on a computer and a phone.
+
+### 9.4 The website
+`index.html?product=erp` reads the product list (`GET /site/products`): for ERP in beta it says
+**Early access** (the tag, the heading's line, the tab's title) and shows four real screens of the
+sample factory instead of "Coming soon" (`img/landing/erp-home.webp`, `erp-stock.webp`, `erp-bom.webp`,
+`erp-gst.webp`: 1280×800 WebP, drawn at 1360 CSS px on the test server; the band and the 2-step
+login reminder are hidden for the picture, the captions say it is sample data). Pricing says ERP is
+free while in early access and every company still gets its first 90 days free.
+
+**Draft prices** (for the owner's OK; shown only at `index.html?product=erp&prices=draft`, marked
+*Draft*; not enforced in the app — ERP's billing comes with its go-live):
+
+| Plan | A month (+ 18% GST) | A year | Users | Godowns | What it has |
+|---|---|---|---|---|---|
+| Shop | ₹999 | ₹5,299 | 3 | 1 | Stock (batches, serials, labels); counter bills, sales returns, price lists; purchase orders, goods in, bills, payments; GST invoices, GSTR-1, GSTR-3B, Tally export |
+| Business | ₹2,499 | ₹13,299 | 10 | 5 | Shop's, and delivery challans; the books: day book, ledgers, P&L, balance sheet, bank reconciliation |
+| Factory | ₹4,999 | ₹26,699 | 25 | Any | Business's, and manufacturing: bills of materials, production, the cost of one piece |
+
+A year is about 5.33 months' price, as the CRM's plans (D125). The numbers live in `js/landing.js`
+(`DRAFT_PLANS`); once approved they move to `constants/plans.js` with the billing.
+
+## 10. Tests
 
 `backend/src/tests/suite.test.js` (the list, a company's apps, early access, the module, the
 home numbers, nothing from another company), `inventory.test.js` (the ledger, the average, units,
@@ -475,4 +547,7 @@ one go; cancelling and undoing; a batch; the module; another company), `e2e/erp-
 typed in, production planned, issued in part and finished, the stock ledger, undone, a phone), `e2e/erp-stock.spec.js` (Stock, an entry, godowns, the
 ledger with undo and its spreadsheet, reports, labels, a phone), `backend/e2e/erp.spec.js` (the grid, early access
 from the platform, Settings → Apps, the ERP's home on a computer and a phone), the Hindi page
-check (`e2e/texts.spec.js`: the ERP's pages and the Apps tab).
+check (`e2e/texts.spec.js`: the ERP's pages and the Apps tab), `erpSample.test.js` (a manufacturer's
+sample filled and the owner moved into it, all ten kinds filled, back and delete, one at a time, only
+owners and admins of a company that may use ERP), `e2e/erp-ship.spec.js` (the CRM's order dispatched
+and invoiced through ERP; a sample company opened, left, opened again and deleted, on a phone too).

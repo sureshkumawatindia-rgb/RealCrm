@@ -5380,6 +5380,18 @@ a.c360-list-item.c360-record:hover .c360-list-title {
     padding: 8px 16px;
   }
 }
+/* An ERP sample company (D163): the same band in teal, so it is not taken for staging */
+.sample-band {
+  background: var(--info-bg);
+  border-bottom-color: var(--info);
+}
+.sample-band .fa-flask {
+  color: var(--info);
+}
+.sample-band span {
+  flex: 1 1 260px;
+  min-width: 0;
+}
 /* 2-step login with an authenticator app (F7, two-factor.html). */
 .tfa-page {
   max-width: 680px;

@@ -2561,6 +2561,58 @@ async function mountStagingBand() {
   });
 }
 
+// Into another company with the answer of a company switch, or of an ERP sample company (D163): the
+// new sign-in is kept, the copy of the old company goes, and the page opens in the new company.
+function crmEnterCompany(result, page = "dashboard.html") {
+  localStorage.setItem(KEYS.SESSION, result.token);
+  localStorage.setItem(KEYS.MEMBER, JSON.stringify({ ...result.member, organizationId: result.organizationId }));
+  localStorage.removeItem(KEYS.COMPANY);
+  leavingPage = true;
+  window.location.href = page;
+}
+
+// An ERP sample company (1G, D163): a band on every page, so its made-up data is never taken for a
+// real company's, with the way back to the company it came from and, for its owner, deleting it.
+async function mountSampleBand(sample) {
+  if (!sample || document.getElementById("sampleBand") || !document.querySelector(".sidebar")) return;
+  await crmI18n.ready;
+  const band = document.createElement("div");
+  band.className = "staging-band sample-band";
+  band.id = "sampleBand";
+  band.setAttribute("role", "note");
+  const kind = t(`lp.prod.erp.field.${sample.kind}.name`);
+  band.innerHTML = `<i class="fa-solid fa-flask" aria-hidden="true"></i>
+    <span>${escapeHtml(t("erp.sample.band", { kind, company: sample.fromName || t("erp.sample.yourCompany") }))}</span>
+    ${sample.fromName ? `<button type="button" class="btn btn-outline" id="sampleBack">${escapeHtml(t("erp.sample.back", { company: sample.fromName }))}</button>` : ""}
+    ${getCurrentMember()?.role === "owner" ? `<button type="button" class="btn btn-outline" id="sampleDelete">${escapeHtml(t("erp.sample.delete"))}</button>` : ""}`;
+  (document.querySelector(".main") || document.body).prepend(band);
+  document.getElementById("sampleBack")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      crmEnterCompany(await crmApi("/auth/switch-organization", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId: sample.fromId }),
+      }), "erp.html");
+    } catch (error) {
+      button.disabled = false;
+      showToast(apiErrorMessage(error, t("set2.couldn-t-switch-company")), "error");
+    }
+  });
+  document.getElementById("sampleDelete")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    if (!window.confirm(t("erp.sample.confirm"))) return;
+    button.disabled = true;
+    try {
+      crmEnterCompany(await crmApi("/suite/erp/sample/delete", { method: "POST" }), "erp.html");
+    } catch (error) {
+      button.disabled = false;
+      showToast(apiErrorMessage(error, t("erp.sample.deleteFailed")), "error");
+    }
+  });
+}
+
 // "+919829070001" → "+91 98290 70001" (how numbers are read in India); others unchanged.
 function formatPhoneE164(phone) {
   const match = /^\+91(\d{5})(\d{5})$/.exec(String(phone || ""));
@@ -3576,6 +3628,7 @@ async function syncMembership() {
       }
     }
     mountTwoFactorBanner(me.twoFactor);
+    mountSampleBand(me.organization?.sample); // D163: an ERP sample company
     // One of the platform's admins (D104): the menu shows the platform admin page.
     const signedIn = getCurrentUser();
     if (signedIn && Boolean(signedIn.platformAdmin) !== Boolean(me.platformAdmin)) {

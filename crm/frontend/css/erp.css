@@ -169,6 +169,44 @@ body[data-app="erp"] [hidden] {
   margin: 0;
   padding: 0 20px 16px;
 }
+/* Try ERP with a sample company (1G, D163) */
+.erp-sample > p {
+  margin: 0;
+  padding: 14px 20px 10px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+.erp-sample__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 0 20px 18px;
+}
+.erp-sample__row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 200px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.erp-sample__row select {
+  width: 100%;
+  min-width: 0;
+}
+.erp-sample > .erp-sample__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 18px;
+  color: var(--text);
+}
+.erp-sample > .erp-sample__note[hidden] {
+  display: none;
+}
 .erp-blocked {
   max-width: 560px;
   margin: 24px auto;

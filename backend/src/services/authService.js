@@ -224,7 +224,7 @@ async function switchOrganization(req, organizationId) {
 }
 
 async function me(req) {
-  const organization = await Organization.findById(req.tenant.organizationId).select('name logoUrl crmType suite settings.hiddenModules settings.privacy.deviceCopies settings.privacy.lastErasureAt');
+  const organization = await Organization.findById(req.tenant.organizationId).select('name logoUrl crmType suite sample settings.hiddenModules settings.privacy.deviceCopies settings.privacy.lastErasureAt');
   return {
     user: userSummary(req.user),
     // hiddenModules (D76): every page leaves them out of the menu at once.
@@ -235,6 +235,7 @@ async function me(req) {
       deviceCopies: organization?.settings?.privacy?.deviceCopies !== false, copiesClearedAt: organization?.settings?.privacy?.lastErasureAt || null,
       crmType: organization?.crmType || DEFAULT_CRM_TYPE, // every page speaks this kind of business's words
       apps: require('./suiteService').onIds(organization), // eslint-disable-line global-require -- D156: the agreem360 apps it uses (the app switcher)
+      sample: await require('./sampleCompanyService').describe(organization), // eslint-disable-line global-require -- D163: an ERP sample company
     },
     member: memberSummary(req.member),
     memberships: await describeMemberships(req.user._id),
