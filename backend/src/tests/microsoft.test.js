@@ -15,6 +15,7 @@ const safeWebhook = require('../utils/safeWebhook');
 const { decrypt } = require('../utils/secretBox');
 const { indiaDate } = require('../utils/dates');
 const { api, bearer, login, inviteAndJoin } = require('./helpers/api');
+const { queuedJobs } = require('./helpers/jobs');
 
 // Phase 4B (D83): Microsoft 365 per member (the stand-in in tests), Outlook calendar one way, a
 // Teams link on a meeting, and Teams channel notes.
@@ -189,8 +190,8 @@ describe('Microsoft 365, Outlook and Teams (Phase 4B)', () => {
     await api().post(`/api/v1/leads/${lead.id}/stage`).set(auth(owner)).send({ stage: 'Contacted' });
     await api().post(`/api/v1/leads/${lead.id}/stage`).set(auth(owner)).send({ stage: 'Won' });
     await api().post('/api/v1/tickets').set(auth(owner)).send({ subject: 'Bars bent on delivery', priority: 'High' });
-    await new Promise((resolve) => { setTimeout(resolve, 100); });
-    const jobs = await mongoose.model('Job').find({ name: teams.JOB }).lean();
+    await new Promise((resolve) => { setTimeout(resolve, 100); }); // time for a card that should not be there
+    const jobs = await queuedJobs(teams.JOB, { count: 2 });
     expect(jobs.map((j) => j.data.type).sort()).toEqual(['lead.won', 'ticket.created']);
     for (const job of jobs) await teams.post(job.data);
     expect(posted).toHaveLength(2);

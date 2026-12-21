@@ -9,6 +9,7 @@ const queue = require('../jobs/queue');
 const automationEvents = require('../services/automation/events');
 const leadScores = require('../services/leadScoreService');
 const { api, bearer, login } = require('./helpers/api');
+const { queuedJobs } = require('./helpers/jobs');
 
 // G2 (D106): how warm an open lead is — hot, warm or cold — from its stage, the company's record
 // with its source, how the customer answers on WhatsApp, the latest quotation, past orders and our
@@ -79,9 +80,7 @@ describe('Lead scoring (G2, D106)', () => {
     const as = () => bearer(owner.token);
     // An event queues its job without being waited for: wait for the job, then make it due now.
     const runScores = async () => {
-      for (let i = 0; i < 40 && !(await Job.exists({ name: leadScores.JOB, status: 'queued' })); i += 1) {
-        await new Promise((resolve) => { setTimeout(resolve, 25); });
-      }
+      await queuedJobs(leadScores.JOB, { status: 'queued' });
       await Job.updateMany({ name: leadScores.JOB, status: 'queued' }, { $set: { runAt: new Date() } });
       await queue.runDue();
     };
@@ -96,7 +95,7 @@ describe('Lead scoring (G2, D106)', () => {
     it('scores a new WhatsApp lead a minute after the customer writes, and again when they reply', async () => {
       const simulate = (text) => api().post('/api/v1/dev/simulate/whatsapp-inbound').set(as()).send({ from: '98290 50001', name: 'Meena Stores', text });
       chat = (await simulate('Jeera ka rate?')).body.data;
-      const job = await Job.findOne({ name: leadScores.JOB, status: 'queued' });
+      const [job] = await queuedJobs(leadScores.JOB, { status: 'queued' });
       expect(job).toEqual(expect.objectContaining({ data: { organizationId: String(owner.data.organizationId), contactId: String(chat.contactId) } }));
       expect(job.runAt.getTime()).toBeGreaterThan(Date.now() + 30 * 1000); // after a minute, not at once
       await runScores();

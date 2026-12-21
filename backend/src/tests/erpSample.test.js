@@ -64,19 +64,17 @@ describe('ERP sample companies', () => {
     expect((await post('/suite/erp/sample/delete', {}, back.body.data.token)).body.code).toBe('NOT_SAMPLE');
   });
 
-  it('fills every one of the ten kinds of business', async () => {
-    for (const kind of KIND_IDS) {
-      const res = await post('/suite/erp/sample', { kind }, owner.token);
-      expect({ kind, status: res.status, message: res.body.message }).toEqual({ kind, status: 201, message: 'Sample company ready' });
-      const sample = res.body.data;
-      expect(sample.made.products).toBe(KINDS[kind].products.length);
-      const stock = (await get('/erp/stock?limit=50', sample.token)).body.data;
-      expect(stock.items.length).toBe(KINDS[kind].products.length);
-      const made = (KINDS[kind].production || []).filter((run) => run.finish).length;
-      const done = (await get('/erp/production?status=completed', sample.token)).body.data.items.length;
-      expect({ kind, done }).toEqual({ kind, done: made });
-      expect((await post('/suite/erp/sample/delete', {}, sample.token)).status).toBe(200);
-    }
+  // A test each: all ten in one went past its four minutes on a slow computer.
+  it.each(KIND_IDS)('fills a company for each kind of business: %s', async (kind) => {
+    const res = await post('/suite/erp/sample', { kind }, owner.token);
+    expect({ status: res.status, message: res.body.message }).toEqual({ status: 201, message: 'Sample company ready' });
+    const sample = res.body.data;
+    expect(sample.made.products).toBe(KINDS[kind].products.length);
+    const stock = (await get('/erp/stock?limit=50', sample.token)).body.data;
+    expect(stock.items.length).toBe(KINDS[kind].products.length);
+    const made = (KINDS[kind].production || []).filter((run) => run.finish).length;
+    expect((await get('/erp/production?status=completed', sample.token)).body.data.items).toHaveLength(made);
+    expect((await post('/suite/erp/sample/delete', {}, sample.token)).status).toBe(200);
   });
 
   it('is for owners and admins of a company that may use ERP', async () => {

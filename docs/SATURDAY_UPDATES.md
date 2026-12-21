@@ -43,5 +43,6 @@ Urgent fixes (sign-in broken, data wrong, security) do not wait for Saturday.
 | 11 | Razorpay plan payments, Resend emails, R2 files, Sentry, UptimeRobot | The owner's accounts (GO_LIVE_CHECKLIST) | The 45-day trial gives time for payments. |
 | 12 | Production's disk removal and two instances | Only after `files-to-r2.js --check` shows 0 missing, with the owner's word | docs/FOUNDATION_SETUP_STEPS.md section O. |
 | 13 | The old phase 9 work folder (a scratchpad worktree on branch `feature/phase-9`) | Its work is in `main` (f03c24a); the folder and branch are only leftovers | `git worktree remove` + `git branch -D feature/phase-9`, with the owner's OK. |
+| 14 | Faster backend tests | Each of the 139 test files builds every model's collections and indexes (about 500) before its first test: 70% of the run. On GitHub it took 15 min on 2026-12-19 (6.4 min before ERP) of the job's 30, and every new product adds more | Try one database per jest worker, emptied between files instead of built again. Not the disk wait: `w: 1` as the test database's default write concern changed nothing (67 s and 69 s). |
 
 When an item is done, move it out of this table into the roadmap with its decision number.

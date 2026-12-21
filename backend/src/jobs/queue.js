@@ -14,6 +14,7 @@ const WORKER_ID = `${os.hostname()}:${process.pid}:${crypto.randomBytes(3).toStr
 const LOCK_MS = 10 * 60 * 1000;
 const handlers = new Map();
 const inFlight = new Set();
+const adding = new Set(); // jobs being saved right now: event listeners queue theirs without waiting
 let timer = null;
 let options = { pollMs: 1000, concurrency: 5 };
 let ticking = false;
@@ -27,7 +28,13 @@ function define(name, handler, { maxAttempts = 5 } = {}) {
 
 // uniqueKey: while a job with this key is queued or running, enqueue returns that job instead
 // of adding another one.
-async function enqueue(name, data = {}, { runAt = new Date(), uniqueKey, organizationId, maxAttempts, repeatEveryMs } = {}) {
+function enqueue(name, data, config) {
+  const task = add(name, data, config).finally(() => adding.delete(task));
+  adding.add(task);
+  return task;
+}
+
+async function add(name, data = {}, { runAt = new Date(), uniqueKey, organizationId, maxAttempts, repeatEveryMs } = {}) {
   const doc = {
     name, data, runAt, organizationId, repeatEveryMs, status: 'queued', attempts: 0,
     maxAttempts: maxAttempts ?? handlers.get(name)?.maxAttempts ?? 5,
@@ -143,13 +150,15 @@ async function stop() {
 }
 
 // Runs every job that is due now, and whatever they enqueue for now, until nothing is left
-// (tests and scripts; the server uses start()).
+// (tests and scripts; the server uses start()). A job still being saved counts as one that is
+// left: on a busy computer that write can take longer than all the reads below.
 async function runDue() {
   for (;;) {
+    await Promise.allSettled([...adding]);
     await tick();
     if (!inFlight.size) {
       const more = await Job.exists({ name: { $in: [...handlers.keys()] }, status: 'queued', runAt: { $lte: new Date() } });
-      if (!more) return;
+      if (!more && !adding.size) return;
       await new Promise((resolve) => setTimeout(resolve, 5)); // another tick may be claiming it
     } else {
       await Promise.race([...inFlight]);

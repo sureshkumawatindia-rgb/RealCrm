@@ -21,6 +21,21 @@ describe('Job queue', () => {
     expect(await Job.countDocuments({ status: 'queued' })).toBe(1);
   });
 
+  it('waits for a job that is still being saved (event listeners do not wait for theirs)', async () => {
+    const seen = [];
+    queue.define('test.slow-save', async (data) => { seen.push(data.n); });
+    const { create } = Job;
+    const slow = jest.spyOn(Job, 'create').mockImplementationOnce(async (doc) => {
+      await new Promise((resolve) => { setTimeout(resolve, 300); });
+      return create.call(Job, doc);
+    });
+    queue.enqueue('test.slow-save', { n: 1 }); // not awaited, like a listener
+    await queue.runDue();
+    expect(slow).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual([1]);
+    slow.mockRestore();
+  });
+
   it('retries a failing job later and gives up after the last attempt', async () => {
     let calls = 0;
     queue.define('test.flaky', async () => {

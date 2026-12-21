@@ -167,6 +167,8 @@ describe('Phase 4 acceptance: an IndiaMART lead, assigned and answered within 60
     expect(chat).toBeTruthy();
     const messages = (await api().get(`/api/v1/conversations/${chat.id}/messages`).set(as(bela))).body.data;
     expect(messages.at(-1)).toMatchObject({ automation: { kind: 'auto-reply' }, text: live.message.text });
+    // The lead's line is written just after the message has gone out.
+    for (let i = 0; i < 200 && !(await texts(lead._id, 'Auto-reply')).length; i += 1) await new Promise((resolve) => { setTimeout(resolve, 50); });
     const timeline = (await api().get(`/api/v1/leads/${lead._id}/activities`).set(as(bela))).body.data.map((a) => [a.type, a.text]);
     expect(timeline).toEqual(expect.arrayContaining([
       ['Assigned', 'Assigned to Bela by rule "IndiaMART Rajasthan" (round-robin)'],

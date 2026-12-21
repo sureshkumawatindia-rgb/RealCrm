@@ -3,7 +3,6 @@ jest.mock('../integrations/google/idToken', () => require('./helpers/fakeGoogle'
 const mock = require('../integrations/whatsapp/mock');
 const Contact = require('../models/Contact');
 const Conversation = require('../models/Conversation');
-const Job = require('../models/Job');
 const Lead = require('../models/Lead');
 const LeadActivity = require('../models/LeadActivity');
 const Message = require('../models/Message');
@@ -13,6 +12,7 @@ const queue = require('../jobs/queue');
 const inbound = require('../services/whatsappInboundService');
 const forms = require('../services/whatsappFormService');
 const { api, bearer, login, inviteAndJoin } = require('./helpers/api');
+const { queuedJobs } = require('./helpers/jobs');
 
 // G6 (D110): WhatsApp forms (Meta's Flows) — owners and admins make and publish an enquiry or an
 // order form (a published Flow on each WhatsApp Business Account), teammates send it in a chat,
@@ -124,7 +124,7 @@ describe('WhatsApp forms (G6, D110)', () => {
     const reply = await answer('98290 51111', token, {
       name: 'Meena Sharma', email: 'MEENA@example.com', city: 'Jaipur', requirement: 'Jeera 500 kg every month', quantity: '500', budget: '125000',
     });
-    expect(await Job.countDocuments({ name: forms.JOB, 'data.messageId': String(reply.messageId) })).toBe(1);
+    expect(await queuedJobs(forms.JOB, { 'data.messageId': String(reply.messageId) })).toHaveLength(1);
     const result = await forms.answerFromMessage({ messageId: reply.messageId });
     expect(result.answers).toEqual([
       { label: 'Your name', value: 'Meena Sharma' }, { label: 'Email', value: 'MEENA@example.com' }, { label: 'City', value: 'Jaipur' },

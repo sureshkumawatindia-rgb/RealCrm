@@ -45,7 +45,8 @@ jobs:
 
       - name: Tests
         # Two workers: more make the shared in-memory database time out on small machines.
-        run: npx jest -w 2 --ci
+        # The github-actions reporter also writes each failed test and its error on the run's page.
+        run: npx jest -w 2 --ci --reporters=default --reporters=github-actions
 
       - name: Alert watchdog tests
         working-directory: ops/alert-worker
