@@ -43,10 +43,16 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Tests
+      - name: Tests (first half)
         # Two workers: more make the shared in-memory database time out on small machines.
         # The github-actions reporter also writes each failed test and its error on the run's page.
-        run: npx jest -w 2 --ci --reporters=default --reporters=github-actions
+        # In two halves, each with its own fresh database: one database for all 139 files often
+        # died near the end (runs of 19 and 27 December 2026), and every later test failed with it.
+        run: npx jest -w 2 --ci --shard=1/2 --reporters=default --reporters=github-actions
+
+      - name: Tests (second half)
+        if: ${{ !cancelled() }}
+        run: npx jest -w 2 --ci --shard=2/2 --reporters=default --reporters=github-actions
 
       - name: Alert watchdog tests
         working-directory: ops/alert-worker
