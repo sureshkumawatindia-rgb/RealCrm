@@ -17,7 +17,13 @@ function privateAddress(ip) {
       || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
   }
   const v6 = ip.toLowerCase();
-  if (v6.startsWith('::ffff:')) return privateAddress(v6.slice(7));
+  // An IPv4 address inside an IPv6 one (::ffff:10.0.0.1, ::10.0.0.1, 64:ff9b::10.0.0.1). A URL
+  // turns its last part into hex (::ffff:a00:1), so both spellings are read.
+  const inside = /^(?:::ffff:|::|64:ff9b::)(?:(\d+\.\d+\.\d+\.\d+)|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/.exec(v6);
+  if (inside) {
+    const [high, low] = [parseInt(inside[2], 16), parseInt(inside[3], 16)];
+    return privateAddress(inside[1] || [high >> 8, high & 255, low >> 8, low & 255].join('.'));
+  }
   return v6 === '::' || v6 === '::1' || v6.startsWith('fc') || v6.startsWith('fd') || v6.startsWith('fe8') || v6.startsWith('fe9')
     || v6.startsWith('fea') || v6.startsWith('feb') || v6.startsWith('ff');
 }

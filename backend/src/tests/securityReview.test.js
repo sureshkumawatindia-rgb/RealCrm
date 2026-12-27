@@ -110,3 +110,15 @@ describe('Page security headers (Phase 3, D115)', () => {
     expect(res.headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
   });
 });
+
+// Security audit, December 2026: a private IPv4 address written inside an IPv6 one passed the
+// webhook address check, because a URL turns ::ffff:10.0.0.5 into ::ffff:a00:5.
+describe('Webhook addresses: private IPv4 inside IPv6', () => {
+  const { assertPublicHttps } = require('../utils/safeWebhook');
+  it.each(['[::ffff:127.0.0.1]', '[::ffff:10.0.0.5]', '[::ffff:192.168.1.1]', '[::ffff:169.254.169.254]', '[::127.0.0.1]', '[64:ff9b::10.0.0.5]', '[::1]', '127.0.0.1'])('%s is refused', async (host) => {
+    await expect(assertPublicHttps(`https://${host}/hook`)).rejects.toMatchObject({ code: 'WEBHOOK_URL' });
+  });
+  it.each(['8.8.8.8', '[::ffff:8.8.8.8]', '[2606:4700::1111]'])('%s is allowed', async (host) => {
+    await expect(assertPublicHttps(`https://${host}/hook`)).resolves.toBeTruthy();
+  });
+});
