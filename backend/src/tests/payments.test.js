@@ -376,7 +376,8 @@ describe('Payment links', () => {
     expect(sendOptions).toMatchObject({ blocked: '', windowOpen: true, preferredTemplateId: null });
     expect(sendOptions.text).toContain(`please pay ₹11,800.00 for order ${order.number}`);
     expect(sendOptions.text).toContain(link.shortUrl);
-    expect(sendOptions.text).toMatch(/valid till \d{1,2} \w{3} 2026/);
+    const until = new Date(Date.now() + 7 * 86400000 + 5.5 * 3600000).getUTCFullYear(); // the year the 7 days end in, in India
+    expect(sendOptions.text).toMatch(new RegExp(`valid till \\d{1,2} \\w{3} ${until}`));
     const sent = await api().post(`/api/v1/payment-links/${link.id}/send`).set(as(owner)).set('Idempotency-Key', 'pay-send-0001').send({ mode: 'text', text: sendOptions.text });
     expect(sent.status).toBe(200);
     expect(sent.body.data.link.sentAt).toBeTruthy();
